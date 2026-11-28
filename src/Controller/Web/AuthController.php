@@ -28,7 +28,7 @@ class AuthController extends WebController {
 
         $this->validateCsrfToken();
 
-        $email = trim($_POST['email'] ?? '');
+        $email = trim($this->post('email'));
         $password = $_POST['password'] ?? '';
         $remember = isset($_POST['remember']);
 

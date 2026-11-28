@@ -58,8 +58,8 @@ class ProfileController extends WebController {
 
         $this->validateCsrfToken();
 
-        $username = trim($_POST['username'] ?? '');
-        $userIconUrl = $_POST['avatar'] ?? '';
+        $username = trim($this->post('username'));
+        $userIconUrl = $this->post('avatar');
 
         $user = $this->profileService->getUserData($userId);
         if ($user === null) {

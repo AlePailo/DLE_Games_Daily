@@ -15,7 +15,7 @@ class AuthApiController extends ApiController {
     }
 
     public function checkUsername(array $vars) : void {
-        $username = trim($_GET['username'] ?? '');
+        $username = trim($this->query('username'));
 
         $this->renderJson(['available' => !empty($username) && !$this->authService->usernameExists($username)]);
     }

@@ -17,8 +17,8 @@ class LeaderboardsController extends WebController {
     }
 
     public function index(array $vars) : void {
-        $metric = $_GET['metric'] ?? 'avg_attempts';
-        $franchise = $_GET['franchise'] ?? 'global';
+        $metric = $this->query('metric', 'avg_attempts');
+        $franchise = $this->query('franchise', 'global');
 
         $leaderboard = $this->statsService->getLeaderboard($franchise, $metric);
         $franchises = $this->franchiseRepository->findAll();

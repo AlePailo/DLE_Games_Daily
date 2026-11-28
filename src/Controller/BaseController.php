@@ -14,9 +14,10 @@ abstract class BaseController {
     }
 
     public function validateCsrfToken() : void {
-        $submittedToken = $_POST['csrf_token']
-            ?? $_SERVER['HTTP_X_CSRF_TOKEN']
-            ?? '';
+        $submittedToken = $this->post('csrf_token');
+        if($submittedToken === '') {
+            $submittedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        }
 
         $savedToken = $this->sessionManager->getCsrfToken();
 
@@ -43,5 +44,18 @@ abstract class BaseController {
 
         header("Location: " . BASE_URL);
         exit;
+    }
+
+    // $_POST is '' if absent or not text
+    protected function post(string $key) : string {
+        $value = $_POST[$key] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    protected function query(string $key, string $default = '') : string {
+        $value = $_GET[$key] ?? $default;
+
+        return is_string($value) ? $value : $default;
     }
 }
