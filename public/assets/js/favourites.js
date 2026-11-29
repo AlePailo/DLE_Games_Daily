@@ -80,15 +80,15 @@ function handleHomeRemoval(card) {
         const remainingCards = grid.querySelectorAll('.franchise-card')
     
         if (remainingCards.length === 0) {
-        
-            const emptyMessage = grid.dataset.emptyMessage || 'No franchises found'
-        
-        
-            grid.innerHTML = `
-                <div class="empty-state" role="status">
-                    <p>${emptyMessage}</p>
-                </div>
-            `
+            const emptyState = document.createElement('div')
+            emptyState.className = 'empty-state'
+            emptyState.setAttribute('role', 'status')
+
+            const message = document.createElement('p')
+            message.textContent = emptyMessage
+
+            emptyMessage.append(message)
+            grid.replaceChildren(emptyState)
         }
     }, 300)
 }

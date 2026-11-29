@@ -10,14 +10,14 @@
 ?>
 
 <script id="game-config" type="application/json">
-    {
-        "slug": <?= json_encode($franchise->getSlug()) ?>,
-        "characters": <?= json_encode($characters) ?>,
-        "guessedIds": <?= json_encode($guessed_chars_ids) ?>,
-        "previousGuesses": <?= json_encode($previous_guesses) ?>,
-        "isCompleted": <?= $is_completed ? 'true' : 'false' ?>,
-        "completedData": <?= json_encode($completed_data) ?>
-    }
+    <?= json_encode([
+        'slug' => $franchise->getSlug(),
+        'characters' => $characters,
+        'guessedIds' => $guessed_chars_ids,
+        'previousGuesses' => $previous_guesses,
+        'isCompleted' => (bool)$is_completed,
+        'completedData' => $completed_data,
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?>
 </script>
 
 <style>

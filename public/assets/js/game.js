@@ -187,10 +187,16 @@ class Game {
                 ? `${baseUrl}/assets/img/characters_icons/${this.slug}/${char.image_url}`
                 : `${baseUrl}/assets/img/default-avatar.png`
 
-            item.innerHTML = `
-                <img src="${imgSrc}" alt="${char.name}" class="autocomplete-img">
-                <span class="autocomplete-name">${char.name}</span>
-            `
+            const img = document.createElement('img')
+            img.className = 'autocomplete-img'
+            img.src = imgSrc
+            img.alt = char.name
+
+            const name = document.createElement('span')
+            name.className = 'autocomplete-name'
+            name.textContent = char.name
+
+            item.append(img, name)
 
             item.addEventListener('click', () => this.selectCharacter(char))
             fragment.appendChild(item)
@@ -333,35 +339,42 @@ class Game {
 
     appendGuessRow(data, isInitialLoad = false) {
         const attemptData = data.attempt || data
-        const charName = attemptData.character.name
-        const nameStatusClass = (attemptData.character.status || 'wrong').toLowerCase()
-        const charImage = attemptData.character?.image_url
+        const character = attemptData.character
+        const nameStatusClass = (character.status || 'wrong').toLowerCase()
         const attributes = attemptData.attributes || {}
 
         const row = document.createElement('tr')
         row.className = 'guess-row'
         if(!isInitialLoad) row.classList.add('animate-row-entry')
 
-        let cellsHtml = `
-            <td class="guess-cell cell-image">
-                <img src="${this.appConfig?.baseUrl}/assets/img/characters_icons/${this.slug}/${charImage}" alt="${charName}" class="character-icon">
-            </td>
-            <td class="guess-cell ${nameStatusClass}">
-                ${charName}
-            </td>
-        `
+        const icon = document.createElement('img')
+        icon.className = 'character-icon'
+        icon.src = `${this.appConfig?.baseUrl}/assets/img/characters_icons/${this.slug}/${character?.image_url}`
+        icon.alt = character.name
 
-        // Dynamic attributes cells generation
-        for (const [, attrData] of Object.entries(attributes)) {
+        const imageCell = this.createGuessCell('guess-cell cell-image')
+        imageCell.append(icon)
+
+        row.append(imageCell, this.createGuessCell(`guess-cell ${nameStatusClass}`, character.name))
+
+         // Dynamic attributes cells generation
+        for (const attrData of Object.values(attributes)) {
             const statusClass = (attrData.status || '').toLowerCase()
-            cellsHtml += `<td class="guess-cell ${statusClass}">${attrData.value ?? ''}</td>`
+            row.append(this.createGuessCell(`guess-cell ${statusClass}`, attrData.value ?? ''))
         }
 
-        row.innerHTML = cellsHtml
         row.querySelectorAll('.guess-cell').forEach((cell, i) => cell.style.setProperty('--i', i))
 
         // Last attempt pushed to top of the table
         this.tableBody.prepend(row)
+    }
+
+    createGuessCell(className, text = '') {
+        const cell = document.createElement('td')
+        cell.className = className
+        cell.textContent = text
+
+        return cell
     }
 
 

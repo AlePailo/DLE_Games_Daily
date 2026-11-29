@@ -5,6 +5,8 @@
  * @param {string|Array} message - The toast message (string o array of strings)
  */
 
+import { escapeHtml } from "./escape.js";
+
 // Toast duration in ms
 const TOAST_DURATION = 5000
 
@@ -58,10 +60,4 @@ export function dismissToast(toast) {
 
     toast.classList.add('fade-out')
     toast.addEventListener('animationend', () => toast.remove())
-}
-
-function escapeHtml(string) {
-    return String(string).replace(/[&<>"']/g, function (s) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
-    });
 }

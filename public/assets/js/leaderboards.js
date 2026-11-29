@@ -1,3 +1,5 @@
+import { escapeHtml } from "./utils/escape.js"
+
 document.addEventListener('DOMContentLoaded', () => {
     const appConfig = (() => {
         const el = document.getElementById('app-config')
@@ -73,10 +75,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <tr class="leaderboard-row ${topClass}">
                     <td class="leaderboard-rank">${rank}</td>
                     <td class="leaderboard-player">
-                        <img src="${avatarUrl}" alt="${escapeHtml(entry.username)}" class="leaderboard-avatar">
+                        <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(entry.username)}" class="leaderboard-avatar">
                         <span>${escapeHtml(entry.username)}</span>
                     </td>
-                    <td class="leaderboard-value">${entry.value}</td>
+                    <td class="leaderboard-value">${escapeHtml(entry.value)}</td>
                 </tr>
             `
         }).join('')
@@ -117,17 +119,4 @@ document.addEventListener('DOMContentLoaded', () => {
         currentFranchise = franchiseSelect.value
         fetchAndRender()
     })
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
-
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;')
-    }
 })

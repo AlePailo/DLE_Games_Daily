@@ -2,6 +2,7 @@
 /**
  * @var string $csrfToken
  * @var bool $isLoggedIn
+ * @var string $title
  */
 ?>
 
@@ -10,7 +11,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?? 'DLE Games Daily'?></title>
+    <title><?= htmlspecialchars($title) ?? 'DLE Games Daily'?></title>
     
     <?php if(isset($css) && is_array($css)): ?>
         <?php foreach($css as $sheet): ?>
@@ -19,11 +20,11 @@
     <?php endif; ?>
 
     <script id="app-config" type="application/json">
-        {
-            "baseUrl": "<?= BASE_URL ?>",
-            "isLoggedIn": <?= $isLoggedIn ? 'true' : 'false' ?>,
-            "csrfToken": "<?= $csrfToken ?? ''?>"
-        }
+        <?= json_encode([
+            'baseUrl' => BASE_URL,
+            'isLoggedIn' => (bool)($isLoggedIn ?? false),
+            'csrfToken' => $csrfToken ?? '',
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?>
     </script>
 </head>
 <body>
