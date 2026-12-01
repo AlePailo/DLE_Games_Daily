@@ -2,6 +2,8 @@
 
 namespace App\Core;
 
+use App\Exception\NotFoundException;
+use App\Exception\UnauthenticatedException;
 use FastRoute\Dispatcher;
 use Psr\Container\ContainerInterface;
 
@@ -15,7 +17,7 @@ class Router {
         $this->basePath = $_ENV['APP_BASE_PATH'] ?? '/';
     }
 
-    public function dispatch() : void {
+    public function dispatch(bool $isAuthenticated) : void {
         // URI
         $method = $_SERVER['REQUEST_METHOD'];
         $uri = $this->resolveUri();
@@ -24,14 +26,18 @@ class Router {
 
         switch ($routeInfo[0]) {
             case Dispatcher::NOT_FOUND:
-                throw new \App\Exception\NotFoundException('Route not found');
+                throw new NotFoundException('Route not found');
 
             case Dispatcher::METHOD_NOT_ALLOWED:
-                throw new \App\Exception\NotFoundException('Route not allowed');
+                throw new NotFoundException('Route not allowed');
 
             case Dispatcher::FOUND:
                 [$controllerClass, $action] = $routeInfo[1];
                 $vars = $routeInfo[2];
+
+                if(($routeInfo[1]['auth'] ?? false) && !$isAuthenticated) {
+                    throw new UnauthenticatedException('Authentication required.');
+                }
 
                 $controller = $this->container->get($controllerClass);
                 $controller->$action($vars);
@@ -48,9 +54,12 @@ class Router {
         // Decode special characters
         $uri = rawurldecode($uri);
 
-        // Remove base path
-        if (!empty($this->basePath) && str_starts_with($uri, $this->basePath)) {
-            $uri = substr($uri, strlen($this->basePath));
+        if(BASE_URL !== '') {
+            if($uri !== BASE_URL && !str_starts_with($uri, BASE_URL . '/')) {
+                throw new NotFoundException('Outside the application folder');
+            }
+
+            $uri = substr($uri, strlen(BASE_URL));
         }
 
         // Make sure Uri starts with just one '/'

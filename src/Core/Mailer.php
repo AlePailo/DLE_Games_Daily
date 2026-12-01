@@ -25,7 +25,7 @@ class Mailer {
         $link = sprintf(
             '%s%s/verify?token=%s',
             rtrim($_ENV['APP_URL'], '/'),
-            rtrim($_ENV['APP_BASE_PATH'], '/'),
+            BASE_URL,
             urlencode($rawToken)
         );
 

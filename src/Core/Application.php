@@ -4,6 +4,7 @@ namespace App\Core;
 
 use App\Controller\Web\ErrorController;
 use App\Exception\NotFoundException;
+use App\Exception\UnauthenticatedException;
 use App\Service\AuthService;
 
 class Application {
@@ -26,7 +27,13 @@ class Application {
         $router = new Router($container, $dispatcher);
         
         try {
-            $router->dispatch();
+            $router->dispatch($currentUser !== null);
+        } catch(UnauthenticatedException) {
+            if(self::isApiRequest()) {
+                self::respondJsonError(401, 'Authentication required');
+            } else {
+                header('Location: ' . BASE_URL . '/login');
+            }
         } catch(NotFoundException) {
             if(self::isApiRequest()) {
                 self::respondJsonError(404, 'Not Found');

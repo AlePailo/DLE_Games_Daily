@@ -15,6 +15,11 @@ final class Environment {
         }
         date_default_timezone_set($timezone);
 
+        $folder = trim($_ENV['APP_BASE_PATH'] ?? '/', '/');
+        if(!defined('BASE_URL')) {
+            define('BASE_URL', $folder === '' ? '' : '/' . $folder);
+        }
+
         return $dotEnv;
     }
 }

@@ -21,8 +21,7 @@ PHP 8.2+ (with PHP-DI, FastRoute and PHPMailer libraries), MySQL / MariaDB, Vani
 - Apache with `mod_rewrite` and `AllowOverride All` (e.g. XAMPP)
 
 ## Setup
-1. Clone the repository into your web root as `DLE_Games_Daily`
-   (the path is currently set in `.htaccess` and `BASE_URL` in `public/index.php`).
+1. Clone the repository into your web server's document root (e.g. `htdocs` in XAMPP, the folder name is up to you).
 2. `composer install`
 3. Create a database, then import `database/schema.sql` and `database/seed.sql`.
 4. Copy `.env.example` to `.env` and fill it in.
@@ -32,7 +31,7 @@ PHP 8.2+ (with PHP-DI, FastRoute and PHPMailer libraries), MySQL / MariaDB, Vani
 | Variable | Purpose |
 |---|---|
 | `APP_ENV` | `development` shows detailed errors; `production` shows only the error page |
-| `APP_BASE_PATH` | Folder the app is served from (must match `.htaccess`) |
+| `APP_BASE_PATH` | Folder the app is served from, used for all links and routing |
 | `APP_URL` | Public URL of the site (scheme and host, no folder), used for links in emails |
 | `CHALLENGE_AUTO_CREATE` | See below |
 | `DB_*` | Database connection |
@@ -62,7 +61,6 @@ using the same rules as the game. It is a dry run by default; add `--apply` to w
 database first, and don't run it after deleting game sessions, since it relies on the full history.
 
 ## Known limitations
-- The install folder (`/DLE_Games_Daily/`) is hard-coded in `.htaccess` and `public/index.php`.
 - The streak counts consecutive calendar days: if a franchise is disabled for more than a day,
   users' streaks on it are reset.
 - Guest sessions are never cleaned up.
