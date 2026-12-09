@@ -6,7 +6,7 @@ use App\Controller\Web\ErrorController;
 use App\Exception\CsrfException;
 use App\Exception\NotFoundException;
 use App\Exception\UnauthenticatedException;
-use App\Service\AuthService;
+use App\Service\AuthSession;
 
 class Application {
     public static function run() : void {
@@ -17,8 +17,8 @@ class Application {
 
         $container = ContainerFactory::build();
 
-        $authService = $container->get(AuthService::class);
-        $currentUser = $authService->attemptAutoLogin();
+        $authSession = $container->get(AuthSession::class);
+        $currentUser = $authSession->attemptAutoLogin();
 
         $routes = require BASE_PATH . 'config/Routes.php';
         $dispatcher = \FastRoute\simpleDispatcher($routes);

@@ -3,15 +3,19 @@
 namespace App\Controller\Web;
 
 use App\Controller\WebController;
-use App\Service\AuthService;
 use App\Core\SessionManager;
 use App\Exception\AuthException;
+use App\Service\AuthSession;
 use App\Service\GuestDataMigrationService;
+use App\Service\LoginService;
+use App\Service\RegistrationService;
 use App\Service\UserInputValidator;
 
 class AuthController extends WebController {
     public function __construct(
-        private AuthService $authService,
+        private LoginService $loginService,
+        private RegistrationService $registrationService,
+        private AuthSession $authSession,
         private GuestDataMigrationService $guestDataMigrationService,
         SessionManager $sessionManager
     ) {
@@ -39,8 +43,8 @@ class AuthController extends WebController {
         }
 
         try {
-            $user = $this->authService->loginLocal($email, $password);
-            $this->authService->createSessionForUser($user, $remember);
+            $user = $this->loginService->loginLocal($email, $password);
+            $this->authSession->createSessionForUser($user, $remember);
             $this->adoptGuestProgress($user->getId());
             $this->redirect($this->sessionManager->pullIntendedUrl() ?? '');
         } catch(AuthException $e) {
@@ -84,7 +88,7 @@ class AuthController extends WebController {
         }
 
         try {
-            $result = $this->authService->registerLocalUser($username, $email, $password);
+            $result = $this->registrationService->registerLocalUser($username, $email, $password);
             $this->adoptGuestProgress($result->user->getId());
 
             if($result->verificationEmailSent) {
@@ -109,7 +113,7 @@ class AuthController extends WebController {
         }
 
         try {
-            $this->authService->verifyEmail($token);
+            $this->registrationService->verifyEmail($token);
             $this->sessionManager->setFlash('success', 'Email verified! You can now login.');
             $this->redirect('login');
         } catch(AuthException $e) {
@@ -133,7 +137,7 @@ class AuthController extends WebController {
         }
 
         try {
-            $this->authService->resendVerification($email);
+            $this->registrationService->resendVerification($email);
             $this->sessionManager->setFlash('success', 'If an account exists with this email, a new verification link has been sent.');
             $this->redirect('login');
         } catch (AuthException $e) {
@@ -146,7 +150,7 @@ class AuthController extends WebController {
     }
 
     public function logout(array $vars) : void {
-        $this->authService->logout();
+        $this->authSession->logout();
         $this->redirect('login');
     }
 

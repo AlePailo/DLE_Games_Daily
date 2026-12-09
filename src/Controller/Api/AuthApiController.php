@@ -3,12 +3,12 @@
 namespace App\Controller\Api;
 
 use App\Controller\ApiController;
-use App\Service\AuthService;
 use App\Core\SessionManager;
+use App\Service\RegistrationService;
 
 class AuthApiController extends ApiController {
     public function __construct(
-        private AuthService $authService,
+        private RegistrationService $registrationService,
         protected SessionManager $sessionManager
     ) {
         parent::__construct($sessionManager);
@@ -17,12 +17,12 @@ class AuthApiController extends ApiController {
     public function checkUsername(array $vars) : void {
         $username = trim($this->query('username'));
 
-        $this->renderJson(['available' => !empty($username) && !$this->authService->usernameExists($username)]);
+        $this->renderJson(['available' => !empty($username) && !$this->registrationService->usernameExists($username)]);
     }
 
     public function checkEmail(array $vars) : void {
         $email = trim($_GET['email'] ?? '');
 
-        $this->renderJson(['available' => !empty($email) && !$this->authService->emailExists($email)]);
+        $this->renderJson(['available' => !empty($email) && !$this->registrationService->emailExists($email)]);
     }
 }

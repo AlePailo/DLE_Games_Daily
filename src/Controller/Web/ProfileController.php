@@ -5,7 +5,7 @@ namespace App\Controller\Web;
 use App\Controller\WebController;
 use App\Core\SessionManager;
 use App\Exception\AuthException;
-use App\Service\AuthService;
+use App\Service\AuthSession;
 use App\Service\AvatarService;
 use App\Service\ProfileService;
 use App\Service\UserFranchiseStatsService;
@@ -15,7 +15,7 @@ class ProfileController extends WebController {
         SessionManager $sessionManager,
         private ProfileService $profileService,
         private UserFranchiseStatsService $statsService,
-        private AuthService $authService,
+        private AuthSession $authSession,
         private AvatarService $avatarService
     ) {
         parent::__construct($sessionManager);
@@ -26,7 +26,7 @@ class ProfileController extends WebController {
 
         $userData = $this->profileService->getUserData($userId);
         if($userData === null) {
-            $this->authService->logout();
+            $this->authSession->logout();
             $this->redirect('login');
             return;
         }
@@ -53,7 +53,7 @@ class ProfileController extends WebController {
 
         $user = $this->profileService->getUserData($userId);
         if ($user === null) {
-            $this->authService->logout();
+            $this->authSession->logout();
             $this->redirect('login');
             return;
         }

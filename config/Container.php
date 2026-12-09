@@ -1,7 +1,7 @@
 <?php declare(strict_types = 1);
 
 use App\Core\SessionManager;
-use App\Service\AuthService;
+use App\Service\AuthSession;
 use App\Core\Mailer;
 use App\Model\Repository\FranchiseRepository;
 use App\Model\Repository\IFranchiseRepository;
@@ -26,7 +26,9 @@ use App\Service\DailyChallengeService;
 use App\Service\GameService;
 use App\Service\GameSessionService;
 use App\Service\GuestDataMigrationService;
+use App\Service\LoginService;
 use App\Service\ProfileService;
+use App\Service\RegistrationService;
 use App\Service\UserFranchiseStatsService;
 
 return [
@@ -65,7 +67,9 @@ return [
     Mailer::class           => \DI\autowire(Mailer::class),
 
     // Services
-    AuthService::class                  => \DI\autowire(AuthService::class),
+    AuthSession::class                  => \DI\autowire(AuthSession::class),
+    LoginService::class                 => \DI\autowire(LoginService::class),
+    RegistrationService::class          => \DI\autowire(RegistrationService::class),
     GameService::class                  => \DI\autowire(GameService::class),
     GameSessionService::class           => \DI\autowire(GameSessionService::class),
     CharacterComparisonService::class   => \DI\autowire(CharacterComparisonService::class),
