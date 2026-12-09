@@ -6,13 +6,17 @@ use App\Exception\NotFoundException;
 use App\Exception\UnauthenticatedException;
 use FastRoute\Dispatcher;
 use Psr\Container\ContainerInterface;
+use App\Core\SessionManager;
+use App\Exception\CsrfException;
 
 class Router {
     private string $basePath;
+    private const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
     public function __construct(
         private ContainerInterface $container,
-        private Dispatcher $dispatcher
+        private Dispatcher $dispatcher,
+        private SessionManager $sessionManager
     ) {
         $this->basePath = $_ENV['APP_BASE_PATH'] ?? '/';
     }
@@ -33,16 +37,27 @@ class Router {
 
             case Dispatcher::FOUND:
                 [$controllerClass, $action] = $routeInfo[1];
+                $options = $routeInfo[1];
                 $vars = $routeInfo[2];
 
-                if(($routeInfo[1]['auth'] ?? false) && !$isAuthenticated) {
+                if(($options['auth'] ?? false) && !$isAuthenticated) {
                     throw new UnauthenticatedException('Authentication required.');
+                }
+
+                $needsCsrf = !in_array($method, self::SAFE_METHODS, true);
+                if($needsCsrf && !$this->sessionManager->isValidCsrfToken($this->submittedCsrfToken())) {
+                    throw new CsrfException('Invalid CSRF token.');
                 }
 
                 $controller = $this->container->get($controllerClass);
                 $controller->$action($vars);
                 break;
         }
+    }
+
+    private function submittedCsrfToken() : string {
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        return is_string($token) ? $token : '';
     }
 
     private function resolveUri() : string {

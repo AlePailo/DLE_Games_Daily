@@ -3,6 +3,7 @@
 namespace App\Core;
 
 use App\Controller\Web\ErrorController;
+use App\Exception\CsrfException;
 use App\Exception\NotFoundException;
 use App\Exception\UnauthenticatedException;
 use App\Service\AuthService;
@@ -19,12 +20,10 @@ class Application {
         $authService = $container->get(AuthService::class);
         $currentUser = $authService->attemptAutoLogin();
 
-        self::guardRoutes($currentUser);
-
         $routes = require BASE_PATH . 'config/Routes.php';
         $dispatcher = \FastRoute\simpleDispatcher($routes);
 
-        $router = new Router($container, $dispatcher);
+        $router = new Router($container, $dispatcher, $container->get(SessionManager::class));
         
         try {
             $router->dispatch($currentUser !== null);
@@ -32,6 +31,11 @@ class Application {
             if(self::isApiRequest()) {
                 self::respondJsonError(401, 'Authentication required');
             } else {
+                $session = $container->get(SessionManager::class);
+                if($_SERVER['REQUEST_METHOD'] === 'GET') {
+                    $session->setIntendedUrl(substr($_SERVER['REQUEST_URI'], strlen(BASE_URL)));
+                }
+                $session->setFlash('info', 'Please, login to proceed to continue.');
                 header('Location: ' . BASE_URL . '/login');
             }
         } catch(NotFoundException) {
@@ -40,21 +44,13 @@ class Application {
             } else {
                 $container->get(ErrorController::class)->notFound();
             }
-        }
-    }
-
-    private static function guardRoutes(?object $currentUser) : void {
-        $uri = strtok($_SERVER['REQUEST_URI'], '?');
-        $basePath = $_ENV['APP_BASE_PATH'] ?? '/';
-        if (str_starts_with($uri, $basePath)) {
-            $uri = '/' . ltrim(substr($uri, strlen($basePath)), '/');
-        }
-
-        $protectedRoutes = ['/profile', '/profile/update'];
-
-        if(in_array($uri, $protectedRoutes) && $currentUser === null) {
-            header('Location: ' . BASE_URL . '/login');
-            exit;
+        } catch(CsrfException) {
+            if(self::isApiRequest()) {
+                self::respondJsonError(403, 'Invalid CSRF token');
+            } else {
+                $container->get(SessionManager::class)->setFlash('error', 'Invalid or expired session. Try again.');
+                header('Location: ' . BASE_URL . '/');
+            }
         }
     }
 

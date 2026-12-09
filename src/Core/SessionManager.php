@@ -3,6 +3,8 @@
 namespace App\Core;
 
 class SessionManager {
+    private const INTENDED_URL_TTL = 600;
+
     public function __construct() {
         if(session_status() === PHP_SESSION_NONE) {
             ini_set('session.use_strict_mode', '1');   // doesn't accept session ID not emitted by the server
@@ -145,5 +147,29 @@ class SessionManager {
         $https = strtolower((string)($SERVER['HTTPS'] ?? ''));
 
         return ($https !== '' && $https !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+    }
+
+
+
+    public function isValidCsrfToken(string $submitted) : bool {
+        $saved = $_SESSION['csrf_token'] ?? '';
+        return $saved !== '' & $submitted !== '' && hash_equals($saved, $submitted);
+    }
+
+    public function setIntendedUrl(string $path) : void {
+        if(str_starts_with($path, '/') && !str_starts_with($path, '//') && !str_contains($path, '\\')) {
+            $_SESSION['intended_url'] = ['path' => $path, 'at' => time()];
+        }
+    }
+
+    public function pullIntendedUrl() : ?string {
+        $data = $_SESSION['intended_url'] ?? null;
+        unset($_SESSION['intended_url']);
+
+        if(!is_array($data) || time() - $data['at'] > self::INTENDED_URL_TTL) {
+            return null;
+        }
+
+        return $data['path'];
     }
 }

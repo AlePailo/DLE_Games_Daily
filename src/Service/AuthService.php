@@ -10,11 +10,8 @@ use App\Core\Mailer;
 use App\Core\Transaction;
 use App\Exception\AuthException;
 
-use function PHPUnit\Framework\throwException;
-
 class AuthService {
     public function __construct(
-        private \PDO $pdo,
         private IUserRepository $userRepository,
         private SessionManager $sessionManager,
         private AvatarService $avatarService,

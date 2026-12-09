@@ -23,10 +23,6 @@ class ProfileController extends WebController {
 
     public function index(array $vars) : void {
         $userId = $this->sessionManager->getUserId();
-        if($userId === null) {
-            $this->redirect('login');
-            return;
-        }
 
         $userData = $this->profileService->getUserData($userId);
         if($userData === null) {
@@ -51,12 +47,6 @@ class ProfileController extends WebController {
 
     public function update(array $vars) : void {
         $userId = $this->sessionManager->getUserId();
-        if($userId === null) {
-            $this->redirect('login');
-            return;
-        }
-
-        $this->validateCsrfToken();
 
         $username = trim($this->post('username'));
         $userIconUrl = $this->post('avatar');

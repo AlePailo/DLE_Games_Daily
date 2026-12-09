@@ -26,10 +26,8 @@ class AuthController extends WebController {
     public function login(array $vars) : void {
         $this->redirectIfLoggedIn();
 
-        $this->validateCsrfToken();
-
         $email = trim($this->post('email'));
-        $password = $_POST['password'] ?? '';
+        $password = $this->post('password');
         $remember = isset($_POST['remember']);
 
 
@@ -44,7 +42,7 @@ class AuthController extends WebController {
             $user = $this->authService->loginLocal($email, $password);
             $this->authService->createSessionForUser($user, $remember);
             $this->adoptGuestProgress($user->getId());
-            $this->redirect('');
+            $this->redirect($this->sessionManager->pullIntendedUrl() ?? '');
         } catch(AuthException $e) {
             if ($e->getCode() === AuthException::EMAIL_NOT_VERIFIED) {
                 $this->sessionManager->setFlash('show_resend', true);
@@ -64,7 +62,6 @@ class AuthController extends WebController {
 
     public function register(array $vars) : void {
         $this->redirectIfLoggedIn();
-        $this->validateCsrfToken();
 
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -127,7 +124,6 @@ class AuthController extends WebController {
     }
 
     public function resendVerification(array $vars) : void {
-        $this->validateCsrfToken();
         $email = trim($_POST['email'] ?? '');
 
         if(empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -150,7 +146,6 @@ class AuthController extends WebController {
     }
 
     public function logout(array $vars) : void {
-        $this->validateCsrfToken();
         $this->authService->logout();
         $this->redirect('login');
     }
