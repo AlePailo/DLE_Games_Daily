@@ -30,7 +30,7 @@ class ProfileService {
                 throw \App\Exception\AuthException::invalidInput($error);
             }
 
-            if(!$this->checkUsernameAvailability($username)) {
+            if(!$this->checkUsernameAvailability($username, $userId)) {
                 throw \App\Exception\AuthException::usernameAlreadyTaken();
             }
         }
@@ -52,7 +52,11 @@ class ProfileService {
         return true;
     }
 
-    public function checkUsernameAvailability(string $username) : bool {
-        return $this->userRepository->findByUsername($username) === null;
+    // The excludedUserId is used for calls like the one in updateProfile (e.g. an user can change his name from alex123 to Alex123) 
+    // without worrying about duplicates in db (still blocked by db or just by calling this method without the excludedUserId parameter)
+    public function checkUsernameAvailability(string $username, ?int $excludedUserId = null) : bool {
+        $existing = $this->userRepository->findByUsername($username);
+
+        return $existing === null || $existing->getId() === $excludedUserId;
     }
 }
