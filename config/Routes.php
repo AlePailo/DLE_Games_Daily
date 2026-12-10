@@ -31,7 +31,7 @@ return function(FastRoute\RouteCollector $r) {
     */
 
     $r->addRoute('GET', '/api/leaderboards', [LeaderboardsApiController::class, 'fetch']);
-    $r->addRoute('POST', '/api/favourites/toggle', [FavouriteApiController::class, 'toggle', 'auth' => true]);
+    $r->addRoute('POST', '/api/favourites', [FavouriteApiController::class, 'set', 'auth' => true]);
     
     $r->addRoute('POST', '/api/play/{slug}/attempt', [GameApiController::class, 'attempt']);
     $r->addRoute('POST', '/api/play/{slug}/surrender', [GameApiController::class, 'surrender']);

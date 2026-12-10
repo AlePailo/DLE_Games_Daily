@@ -30,14 +30,16 @@ export function initFavourites() {
 }
 
 async function toggleFavourite(button, franchiseId, config) {
+    const wantFavourite = !button.classList.contains('is-favorite')
+
     try {
-        const response = await fetch(`${config.baseUrl}/api/favourites/toggle`, {
+        const response = await fetch(`${config.baseUrl}/api/favourites`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': config.csrfToken
             },
-            body: JSON.stringify({franchise_id : franchiseId})
+            body: JSON.stringify({franchise_id : franchiseId, favourite: wantFavourite})
         })
         
         if(!response.ok) throw new Error('Server or network error.')

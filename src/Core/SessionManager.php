@@ -144,8 +144,11 @@ class SessionManager {
     }
 
     private function isHttps() : bool {
-        $https = strtolower((string)($SERVER['HTTPS'] ?? ''));
+        if(str_starts_with(strtolower($_ENV['APP_URL'] ?? ''), 'https://')) {
+            return true;
+        }
 
+        $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
         return ($https !== '' && $https !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
     }
 

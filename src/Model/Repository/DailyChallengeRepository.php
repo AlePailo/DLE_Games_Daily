@@ -27,7 +27,7 @@ class DailyChallengeRepository implements IDailyChallengeRepository {
     }
 
     public function create(int $franchiseId, int $characterId, \DateTimeImmutable $date) : bool {
-        $stmt = $this->pdo->prepare("INSERT IGNORE INTO daily_challenges(franchise_id, character_id, challenge_date) VALUES (:franchise_id, :character_id, :challenge_date)");
+        $stmt = $this->pdo->prepare("INSERT INTO daily_challenges(franchise_id, character_id, challenge_date) VALUES (:franchise_id, :character_id, :challenge_date) ON DUPLICATE KEY UPDATE id = id");
         $stmt->execute(['franchise_id' => $franchiseId, 'character_id' => $characterId, 'challenge_date' => $date->format('Y-m-d')]);
         
         return $stmt->rowCount() === 1;

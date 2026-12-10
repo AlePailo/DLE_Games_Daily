@@ -10,6 +10,13 @@ class FranchiseRepository implements IFranchiseRepository {
         private \PDO $pdo
     ) {}
 
+    public function exists(int $id) : bool {
+        $stmt = $this->pdo->prepare("SELECT 1 FROM franchises WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+
+        return (bool)$stmt->fetchColumn();
+    }
+
     public function findAll(): array {
         $stmt = $this->pdo->prepare("SELECT * FROM franchises ORDER BY is_active DESC, name");
         $stmt->execute();
@@ -21,15 +28,6 @@ class FranchiseRepository implements IFranchiseRepository {
         $stmt->execute();
         return array_map([$this, 'mapFranchise'], $stmt->fetchAll());
     }
-
-    /*
-    public function findBySlug(string $slug): ?Franchise {
-        $stmt = $this->pdo->prepare("SELECT * FROM franchises WHERE slug = ?");
-        $stmt->execute([$slug]);
-        $row = $stmt->fetch();
-        return $row ? $this->mapFranchise($row) : null;
-    }
-    */
 
     public function findBySlugWithAttributes(string $slug) : ?Franchise {
         $stmt = $this->pdo->prepare("
