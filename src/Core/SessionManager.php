@@ -4,6 +4,7 @@ namespace App\Core;
 
 class SessionManager {
     private const INTENDED_URL_TTL = 600;
+    private CONST TOKEN_PATTERN = '/^[a-f0-9]{64}$/';
 
     public function __construct() {
         if(session_status() === PHP_SESSION_NONE) {
@@ -66,12 +67,28 @@ class SessionManager {
         return isset($_SESSION['user_id']);
     }
 
+    public function setIntendedUrl(string $path) : void {
+        if(str_starts_with($path, '/') && !str_starts_with($path, '//') && !str_contains($path, '\\')) {
+            $_SESSION['intended_url'] = ['path' => $path, 'at' => time()];
+        }
+    }
+
+    public function pullIntendedUrl() : ?string {
+        $data = $_SESSION['intended_url'] ?? null;
+        unset($_SESSION['intended_url']);
+
+        if(!is_array($data) || time() - $data['at'] > self::INTENDED_URL_TTL) {
+            return null;
+        }
+
+        return $data['path'];
+    }
 
 
     // ----- Remember token cookie -----
 
     public function getRememberToken() : ?string {
-        return $_COOKIE['remember_token'] ?? null;
+        return $this->readTokenCookie('remember_token');
     }
 
     public function setRememberCookie(string $token, \DateTimeImmutable $expires) : void {
@@ -87,7 +104,7 @@ class SessionManager {
     // ----- Guest token cookie -----
 
     public function getGuestToken() : ?string {
-        return $_COOKIE['guest_token'] ?? null;
+        return $this->readTokenCookie('guest_token');
     }
 
     public function createGuestToken() : string {
@@ -123,11 +140,20 @@ class SessionManager {
         return isset($_SESSION['_flash'][$type]);
     }
 
+    
+
+    // ----- Csrf token methods -----
+
     public function getCsrfToken() : string {
         if(empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
         return $_SESSION['csrf_token'];
+    }
+
+    public function isValidCsrfToken(string $submitted) : bool {
+        $saved = $_SESSION['csrf_token'] ?? '';
+        return $saved !== '' & $submitted !== '' && hash_equals($saved, $submitted);
     }
 
 
@@ -152,27 +178,9 @@ class SessionManager {
         return ($https !== '' && $https !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
     }
 
+    private function readTokenCookie(string $name) : ?string {
+        $value = $_COOKIE[$name] ?? null;
 
-
-    public function isValidCsrfToken(string $submitted) : bool {
-        $saved = $_SESSION['csrf_token'] ?? '';
-        return $saved !== '' & $submitted !== '' && hash_equals($saved, $submitted);
-    }
-
-    public function setIntendedUrl(string $path) : void {
-        if(str_starts_with($path, '/') && !str_starts_with($path, '//') && !str_contains($path, '\\')) {
-            $_SESSION['intended_url'] = ['path' => $path, 'at' => time()];
-        }
-    }
-
-    public function pullIntendedUrl() : ?string {
-        $data = $_SESSION['intended_url'] ?? null;
-        unset($_SESSION['intended_url']);
-
-        if(!is_array($data) || time() - $data['at'] > self::INTENDED_URL_TTL) {
-            return null;
-        }
-
-        return $data['path'];
+        return is_string($value) && preg_match(self::TOKEN_PATTERN, $value) === 1 ? $value : null;
     }
 }
