@@ -77,7 +77,8 @@ class GameSessionRepository implements IGameSessionRepository {
                     SELECT 1 FROM game_sessions mine
                     WHERE mine.user_id = :user_id AND mine.challenge_id = gs.challenge_id
                 )
-            ORDER BY gs.id");
+            ORDER BY gs.id
+            FOR UPDATE OF gs");
         $stmt->execute([
             'guest_token' => $guestToken,
             'today' => $today->format('Y-m-d'),

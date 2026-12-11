@@ -16,7 +16,7 @@ class ApiController extends BaseController {
             http_response_code(500);
             echo json_encode([
                 'success' => false, 
-                'error' => 'Internal JSON Encoding Error: ' . json_last_error_msg()
+                'message' => 'Internal JSON Encoding Error: ' . json_last_error_msg()
             ]);
             exit;
         }
@@ -42,7 +42,7 @@ class ApiController extends BaseController {
     protected function respondWithError(string $message, int $status = 400) : void {
         $this->renderJson([
             'success' => false,
-            'error' => $message
+            'message' => $message
         ], $status);
     }
 }

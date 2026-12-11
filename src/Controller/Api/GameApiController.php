@@ -22,7 +22,7 @@ class GameApiController extends ApiController {
         );
  
         if (!$guessedCharId) {
-            $this->renderJson(['success' => false, 'message' => 'Invalid input'], 400);
+            $this->respondWithError('Invalid input', 400);
             return;
         }
 
@@ -34,7 +34,7 @@ class GameApiController extends ApiController {
         try {
             $this->renderJson($this->gameService->processAttempt($context, $guessedCharId, $userId, $guestToken));
         } catch (GameException $e) {
-            $this->renderJson(['success' => false, 'message' => $e->getMessage()], $this->statusFor($e));
+            $this->respondWithError($e->getMessage(), $this->statusFor($e));
         }
 
     }
@@ -49,7 +49,7 @@ class GameApiController extends ApiController {
         try {
             $this->renderJson($this->gameService->processSurrender($context, $userId, $guestToken));
         } catch (GameException $e) {
-            $this->renderJson(['success' => false, 'message' => $e->getMessage()], $this->statusFor($e));
+            $this->respondWithError($e->getMessage(), $this->statusFor($e));
         }
 
     }
@@ -65,12 +65,12 @@ class GameApiController extends ApiController {
         $context = $this->gameService->resolveGameContext($slug, $userId, $guestToken);
  
         if (!$context->isValid()) {
-            $this->renderJson(['success' => false, 'message' => 'Game not found'], 404);
+            $this->respondWithError('Game not found', 404);
             return null;
         }
  
         if (!$context->isPlayable()) {
-            $this->renderJson(['success' => false, 'message' => 'Game already completed'], 400);
+            $this->respondWithError('Game already completed', 400);
             return null;
         }
  

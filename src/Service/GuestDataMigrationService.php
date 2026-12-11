@@ -2,32 +2,27 @@
 
 namespace App\Service;
 
+use App\Core\Transaction;
 use App\Model\Repository\IGameSessionRepository;
 use App\Model\Repository\IUserFranchiseStatsRepository;
 
 class GuestDataMigrationService {
     public function __construct(
-        private \PDO $pdo,
         private IGameSessionRepository $gameSessionRepository,
-        private IUserFranchiseStatsRepository $statsRepository
+        private IUserFranchiseStatsRepository $statsRepository,
+        private Transaction $transaction
     ) {}
 
     public function migrate(string $guestToken, int $userId) : int {
         $today = new \DateTimeImmutable('today');
-        $rows = $this->gameSessionRepository->findMigratable($guestToken, $userId, $today);
 
-        $byChallenge = [];
-        foreach($rows as $row) {
-            $byChallenge[$row['challenge_id']] ??= $row;
-        }
-        $sessions = array_values($byChallenge);
+        return $this->transaction->run(function() use($guestToken, $userId, $today) {
+            $sessions = $this->gameSessionRepository->findMigratable($guestToken, $userId, $today);
 
-        if($sessions === []) {
-            return 0;
-        }
+            if($sessions === []) {
+                return 0;
+            }
 
-        $this->pdo->beginTransaction();
-        try {
             $this->gameSessionRepository->assignToUser(array_column($sessions, 'id'), $userId);
 
             foreach($sessions as $session) {
@@ -42,14 +37,7 @@ class GuestDataMigrationService {
                 }
             }
 
-            $this->pdo->commit();
-        } catch(\Throwable $e) {
-            if($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $e;
-        }
-
-        return count($sessions);
+            return count($sessions);
+        });
     }
 }
