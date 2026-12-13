@@ -1,4 +1,5 @@
 import { Validator } from "./modules/validator.js"
+import { showAlert } from "./utils/alerts.js"
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('form')
@@ -46,7 +47,7 @@ function validateForm(formElement) {
 
             if(ruleName === 'match') {
                 const target = document.getElementById(ruleValue);
-                if (!Validator.match(value, target.value)) {
+                if (!Validator.matches(value, target.value)) {
                     showAlert('error', 'Passwords must match')
                     hasErrors = true
                     break

@@ -9,6 +9,7 @@ use App\Controller\Web\GameController;
 use App\Controller\Web\LeaderboardsController;
 use App\Controller\Web\ProfileController;
 use App\Controller\Api\LeaderboardsApiController;
+use App\Controller\Api\UserApiController;
 
 return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/', [HomeController::class, 'index']);
@@ -25,10 +26,7 @@ return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/verify', [AuthController::class, 'verifyEmail']);
     $r->addRoute('POST', '/resend-verification', [AuthController::class, 'resendVerification']);
 
-    /*
-    $r->addRoute('GET', '/api/check/username', [AuthController::class, 'checkUsername']);
-    $r->addRoute('GET', '/api/check/email', [AuthController::class, 'checkEmail']);
-    */
+    $r->addRoute('GET', '/api/check/username', [UserApiController::class, 'checkUsername']);
 
     $r->addRoute('GET', '/api/leaderboards', [LeaderboardsApiController::class, 'fetch']);
     $r->addRoute('POST', '/api/favourites', [FavouriteApiController::class, 'set', 'auth' => true]);

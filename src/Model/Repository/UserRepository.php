@@ -75,47 +75,6 @@ class UserRepository implements IUserRepository {
         $stmt->execute(['user_id' => $userId, 'password_hash' => $passwordHash, 'verification_token' => $token, 'token_expires_at' => $expiresAt]);
     }
 
-    /*
-    public function createLocalUser(string $username, string $email, string $passwordHash, string $token, \DateTimeImmutable $expiresAt, string $avatar) : int {
-        try {
-            $this->pdo->beginTransaction();
-            
-            $userId = $this->createUser($username, $email, $avatar);
-            $stmt = $this->pdo->prepare("INSERT INTO users_passwords (user_id, password_hash, verification_token, token_expires_at) VALUES (:user_id, :password_hash, :verification_token, :token_expires_at)");
-            $stmt->execute(['user_id' => $userId, 'password_hash' => $passwordHash, 'verification_token' => $token, 'token_expires_at' => $expiresAt->format('Y-m-d H:i:s')]);
-
-            $this->pdo->commit();
-            return $userId;
-        } catch (\Exception $e) {
-            $this->pdo->rollBack();    
-            throw $e;
-        }
-    }
-
-    public function createOAuthUser(string $username, string $email, string $provider, string $providerId, string $avatar) : int {
-        try {
-            $this->pdo->beginTransaction();
-
-            $userId = $this->createUser($username, $email, $avatar);
-            $stmt = $this->pdo->prepare("INSERT INTO users_oauth (user_id, provider, provider_id) VALUES (:user_id, :provider, :provider_id)");
-            $stmt->execute(['user_id' => $userId, 'provider' => $provider, 'provider_id' => $providerId]);
-
-            $this->pdo->commit();
-            return $userId;
-        } catch (\Exception $e) {
-            $this->pdo->rollBack();
-            throw $e;
-        }
-    }
-
-
-    private function createUser(string $username, string $email, string $avatar) : int {
-        $stmt = $this->pdo->prepare("INSERT INTO users (username, email, user_icon_url) VALUES (:username, :email, :user_icon_url)");
-        $stmt->execute(['username' => $username, 'email' => $email, 'user_icon_url' => $avatar]);
-        return (int)$this->pdo->lastInsertId();
-    }
-    */
-
     private function mapUser(array $row) : User {
         return new User(
             id: (int)$row['id'],

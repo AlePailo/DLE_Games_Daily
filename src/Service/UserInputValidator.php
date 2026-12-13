@@ -24,7 +24,7 @@ final class UserInputValidator {
         $length = strlen($password);
 
         if($length < self::PASSWORD_MIN_LENGTH) {
-            return 'Password must be at least' . self::PASSWORD_MIN_LENGTH . ' characters.';
+            return 'Password must be at least ' . self::PASSWORD_MIN_LENGTH . ' characters.';
         }
 
         if($length > self::PASSWORD_MAX_LENGTH) {
