@@ -42,4 +42,8 @@ final class UserPassword {
 
         return $this->tokenExpiresAt < new \DateTimeImmutable();
     }
+
+    public function needsRehash() : bool {
+        return password_needs_rehash($this->passwordHash, PASSWORD_DEFAULT);
+    }
 }

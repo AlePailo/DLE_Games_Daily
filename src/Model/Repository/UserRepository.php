@@ -156,4 +156,10 @@ class UserRepository implements IUserRepository {
         $stmt = $this->pdo->prepare("UPDATE users SET user_icon_url = :user_icon_url, username = :username WHERE id = :id");
         $stmt->execute(['id' => $id, 'username' => $newUsername, 'user_icon_url' => $newUrl]);
     }
+
+
+    public function updatePasswordHash(int $userId, string $passwordHash) : void {
+        $stmt = $this->pdo->prepare("UPDATE users_passwords SET password_hash = :password_hash WHERE user_id = :user_id");
+        $stmt->execute(['password_hash' => $passwordHash, 'user_id' => $userId]);
+    }
 }

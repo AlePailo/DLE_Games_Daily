@@ -28,6 +28,14 @@ class LoginService {
             throw AuthException::emailNotVerified();
         }
 
+        if($userPassword->needsRehash()) {
+            try {
+                $this->userRepository->updatePasswordHash($user->getId(), password_hash($password, PASSWORD_DEFAULT));
+            } catch(\Throwable $e) {
+                error_log('Password rehash failed: ' . $e->getMessage());
+            }
+        }
+
         return $user;
     }
 }
