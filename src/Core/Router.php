@@ -8,6 +8,7 @@ use FastRoute\Dispatcher;
 use Psr\Container\ContainerInterface;
 use App\Core\SessionManager;
 use App\Exception\CsrfException;
+use App\Exception\MethodNotAllowedException;
 
 class Router {
     private string $basePath;
@@ -33,7 +34,7 @@ class Router {
                 throw new NotFoundException('Route not found');
 
             case Dispatcher::METHOD_NOT_ALLOWED:
-                throw new NotFoundException('Route not allowed');
+                throw new MethodNotAllowedException($routeInfo[1]);
 
             case Dispatcher::FOUND:
                 [$controllerClass, $action] = $routeInfo[1];

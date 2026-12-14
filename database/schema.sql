@@ -207,7 +207,7 @@ CREATE TABLE `users_oauth` (
 CREATE TABLE `users_passwords` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `verification_token` varchar(255) DEFAULT NULL,
+  `verification_token` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `token_expires_at` datetime DEFAULT NULL,
   `verification_sent_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -348,7 +348,8 @@ ALTER TABLE `users_oauth`
 -- Indici per le tabelle `users_passwords`
 --
 ALTER TABLE `users_passwords`
-  ADD PRIMARY KEY (`user_id`);
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `uq_users_passwords_verification_token` (`verification_token`);
 
 --
 -- Indici per le tabelle `user_favourites`

@@ -4,6 +4,7 @@ namespace App\Core;
 
 use App\Controller\Web\ErrorController;
 use App\Exception\CsrfException;
+use App\Exception\MethodNotAllowedException;
 use App\Exception\NotFoundException;
 use App\Exception\UnauthenticatedException;
 use App\Service\AuthSession;
@@ -44,6 +45,13 @@ class Application {
             } else {
                 $container->get(ErrorController::class)->notFound();
             }
+        } catch(MethodNotAllowedException $e) {
+            if(self::isApiRequest()) {
+                header('Allow: ' . implode(', ', $e->getAllowedMethods()));
+                self::respondJsonError(405, 'Method not allowed');
+            } else {
+                $container->get(ErrorController::class)->notFound();
+            }
         } catch(CsrfException) {
             if(self::isApiRequest()) {
                 self::respondJsonError(403, 'Invalid CSRF token');
@@ -62,13 +70,13 @@ class Application {
             error_log((string) $e);
             http_response_code(500);
 
-            if ($isDev) {
-                echo '<pre>' . htmlspecialchars($e->getMessage() . "\n" . $e->getTraceAsString()) . '</pre>';
+            if (self::isApiRequest()) {
+                self::respondJsonError(500, $isDev ? $e->getMessage() : 'Internal server error');
                 return;
             }
 
-            if (self::isApiRequest()) {
-                self::respondJsonError(500, 'Internal server error');
+            if ($isDev) {
+                echo '<pre>' . htmlspecialchars($e->getMessage() . "\n" . $e->getTraceAsString()) . '</pre>';
                 return;
             }
 
