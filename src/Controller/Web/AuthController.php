@@ -67,10 +67,10 @@ class AuthController extends WebController {
     public function register(array $vars) : void {
         $this->redirectIfLoggedIn();
 
-        $username = trim($_POST['username'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $confirmPassword = $_POST['confirm_password'] ?? '';
+        $username = trim($this->post('username'));
+        $email = trim($this->post('email'));
+        $password = $this->post('password');
+        $confirmPassword = $this->post('confirm_password');
 
         $errors = array_values(array_filter([
             (empty($username) || empty($email) || empty($password)) ? 'All fields required.' : null,
@@ -105,7 +105,7 @@ class AuthController extends WebController {
     }
 
     public function verifyEmail(array $vars) : void {
-        $token = $_GET['token'] ?? '';
+        $token = $this->query('token');
         if(empty($token)) {
             $this->sessionManager->setFlash('error', 'Missing token');
             $this->redirect('login');
@@ -128,7 +128,7 @@ class AuthController extends WebController {
     }
 
     public function resendVerification(array $vars) : void {
-        $email = trim($_POST['email'] ?? '');
+        $email = trim($this->post('email'));
 
         if(empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->sessionManager->setFlash('error', 'Invalid or missing email address.');
