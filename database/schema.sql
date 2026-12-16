@@ -157,6 +157,19 @@ CREATE TABLE `game_sessions` (
 -- --------------------------------------------------------
 
 --
+-- Struttura della tabella `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struttura della tabella `remember_tokens`
 --
 
@@ -180,6 +193,7 @@ CREATE TABLE `users` (
   `email` varchar(150) NOT NULL,
   `user_icon_url` varchar(255) DEFAULT NULL,
   `is_verified` tinyint(1) NOT NULL DEFAULT 0,
+  `password_changed_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -319,6 +333,13 @@ ALTER TABLE `game_sessions`
   ADD UNIQUE KEY `uq_game_sessions_user_challenge` (`user_id`,`challenge_id`),
   ADD UNIQUE KEY `uq_game_sessions_guest_challenge` (`guest_token`,`challenge_id`),
   ADD KEY `idx_game_sessions_challenge_id` (`challenge_id`);
+
+--
+-- Indici per le tabelle `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `uq_password_resets_token_hash` (`token_hash`);
 
 --
 -- Indici per le tabelle `remember_tokens`
@@ -500,6 +521,12 @@ ALTER TABLE `game_attempt_results`
 ALTER TABLE `game_sessions`
   ADD CONSTRAINT `fk_game_sessions_challenge` FOREIGN KEY (`challenge_id`) REFERENCES `daily_challenges` (`id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_game_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Limiti per la tabella `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD CONSTRAINT `fk_password_resets_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Limiti per la tabella `remember_tokens`

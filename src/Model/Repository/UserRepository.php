@@ -82,6 +82,7 @@ class UserRepository implements IUserRepository {
             email: $row['email'],
             userIconUrl: $row['user_icon_url'],
             isVerified: (bool)$row['is_verified'],
+            passwordChangedAt: $row['password_changed_at'] ? new \DateTimeImmutable($row['password_changed_at']) : null,
             createdAt: new \DateTimeImmutable($row['created_at']),
             updatedAt: new \DateTimeImmutable($row['updated_at'])
         );
@@ -161,5 +162,15 @@ class UserRepository implements IUserRepository {
     public function updatePasswordHash(int $userId, string $passwordHash) : void {
         $stmt = $this->pdo->prepare("UPDATE users_passwords SET password_hash = :password_hash WHERE user_id = :user_id");
         $stmt->execute(['password_hash' => $passwordHash, 'user_id' => $userId]);
+    }
+
+    public function touchPasswordChangedAt(int $userId) : void {
+        $stmt = $this->pdo->prepare("UPDATE users SET password_changed_at = NOW() WHERE id = :id");
+        $stmt->execute(['id' => $userId]);
+    }
+
+    public function deleteAllRememberTokens(int $userId) : void {
+        $stmt = $this->pdo->prepare("DELETE FROM remember_tokens WHERE user_id = :user_id");
+        $stmt->execute(['user_id' => $userId]);
     }
 }

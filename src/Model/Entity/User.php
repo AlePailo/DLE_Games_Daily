@@ -9,6 +9,7 @@ final class User {
         private string $email,
         private ?string $userIconUrl,
         private bool $isVerified,
+        private ?\DateTimeImmutable $passwordChangedAt,
         private \DateTimeImmutable $createdAt,
         private \DateTimeImmutable $updatedAt
     ) {}
@@ -31,6 +32,10 @@ final class User {
 
     public function isVerified() : bool {
         return $this->isVerified;
+    }
+
+    public function passwordChangedAt() : ?\DateTimeImmutable {
+        return $this->passwordChangedAt;
     }
 
     public function getCreatedAt() : \DateTimeImmutable {

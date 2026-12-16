@@ -65,7 +65,7 @@ $defaultFranchise = $hasFranchiseStats ? array_key_first($franchise_stats) : nul
                         id="username-input"
                         name="username"
                         value="<?= htmlspecialchars($user->getUsername()) ?>"
-                        autocomplete="username"
+                        autocomplete="nickname"
                         data-current="<?= htmlspecialchars($user->getUsername()) ?>"
                         aria-describedby="username-status"
                     >

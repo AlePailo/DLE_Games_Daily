@@ -15,10 +15,12 @@ use App\Model\Repository\IDailyChallengeRepository;
 use App\Model\Repository\IGameAttemptRepository;
 use App\Model\Repository\IGameAttemptResultRepository;
 use App\Model\Repository\IGameSessionRepository;
+use App\Model\Repository\IPasswordResetRepository;
 use App\Model\Repository\IUserFavouritesRepository;
 use App\Model\Repository\IUserFranchiseStatsRepository;
 use App\Model\Repository\UserRepository;
 use App\Model\Repository\IUserRepository;
+use App\Model\Repository\PasswordResetRepository;
 use App\Model\Repository\UserFavouritesRepository;
 use App\Model\Repository\UserFranchiseStatsRepository;
 use App\Service\CharacterComparisonService;
@@ -27,6 +29,7 @@ use App\Service\GameService;
 use App\Service\GameSessionService;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
+use App\Service\PasswordResetService;
 use App\Service\ProfileService;
 use App\Service\RegistrationService;
 use App\Service\UserFranchiseStatsService;
@@ -60,7 +63,8 @@ return [
     IGameAttemptRepository::class           => \DI\autowire(GameAttemptRepository::class),
     IGameAttemptResultRepository::class     => \DI\autowire(GameAttemptResultRepository::class),
     IDailyChallengeRepository::class        => \DI\autowire(DailyChallengeRepository::class),
-    IUserFavouritesRepository::class    => \DI\autowire(UserFavouritesRepository::class),
+    IUserFavouritesRepository::class        => \DI\autowire(UserFavouritesRepository::class),
+    IPasswordResetRepository::class         => \DI\autowire(PasswordResetRepository::class),
 
     // Core
     SessionManager::class   => \DI\autowire(SessionManager::class),
@@ -76,5 +80,6 @@ return [
     ProfileService::class               => \DI\autowire(ProfileService::class),
     UserFranchiseStatsService::class    => \DI\autowire(UserFranchiseStatsService::class),
     DailyChallengeService::class        => \DI\autowire(DailyChallengeService::class),
-    GuestDataMigrationService::class    => \DI\autowire(GuestDataMigrationService::class)
+    GuestDataMigrationService::class    => \DI\autowire(GuestDataMigrationService::class),
+    PasswordResetService::class         => \DI\autowire(PasswordResetService::class)
 ];

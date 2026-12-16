@@ -5,8 +5,8 @@ namespace App\Service;
 final class UserInputValidator {
     private const USERNAME_PATTERN = '/^[a-zA-Z0-9_]{3,20}\z/';
     private const EMAIL_MAX_LENGTH = 150;
-    private const PASSWORD_MIN_LENGTH = 8;
-    private const PASSWORD_MAX_LENGTH = 72;         // bcrypt limit
+    public const PASSWORD_MIN_LENGTH = 8;
+    public const PASSWORD_MAX_LENGTH = 72;         // bcrypt limit
 
     public static function username(string $username) : ?string {
         return preg_match(self::USERNAME_PATTERN, $username) === 1

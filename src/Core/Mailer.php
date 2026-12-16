@@ -22,17 +22,7 @@ class Mailer {
     }
 
     public function sendVerification(string $toEmail, string $rawToken) : void {
-        $link = sprintf(
-            '%s%s/verify?token=%s',
-            rtrim($_ENV['APP_URL'], '/'),
-            BASE_URL,
-            urlencode($rawToken)
-        );
-
-        // Link contains the token, logs show it only in development
-        if(($_ENV['APP_ENV'] ?? 'production') === 'development') {
-            error_log('Verification link: ' . $link);
-}
+        $link = $this->buildLink('verify', $rawToken);
 
         $this->mailer->clearAddresses();
         $this->mailer->addAddress($toEmail);
@@ -46,5 +36,33 @@ class Mailer {
         $this->mailer->AltBody = "Verify your account: {$link}";
 
         $this->mailer->send();
+    }
+
+    public function sendPasswordReset(string $toEmail, string $rawToken) : void {
+        $link = $this->buildLink('reset-password', $rawToken);
+
+        $this->mailer->clearAddresses();
+        $this->mailer->addAddress($toEmail);
+        $this->mailer->isHTML(true);
+        $this->mailer->Subject = 'Reset your password - DLE Games Daily';
+        $this->mailer->Body = "<h2>Password reset</h2>
+            <p>Click the link to choose a new password:</p>
+            <p><a href='{$link}'>{$link}</a></p>
+            <p>The link expires in 1 hour. If you did not request it, you can ignore this email.</p>
+        ";
+        $this->mailer->AltBody = "Reset your password: {$link}";
+
+        $this->mailer->send();
+    }
+
+    private function buildLink(string $path, string $rawToken) : string {
+        $link = sprintf('%s%s/%s?token=%s', rtrim($_ENV['APP_URL'], '/'), BASE_URL, $path, urlencode($rawToken));
+
+        // Link contains the token, logs show it only in development
+        if(($_ENV['APP_ENV'] ?? 'production') === 'development') {
+            error_log($path . ' link: ' . $link);
+        }
+
+        return $link;
     }
 }

@@ -8,6 +8,7 @@ use App\Exception\AuthException;
 use App\Service\AuthSession;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
+use App\Service\PasswordResetService;
 use App\Service\RegistrationService;
 use App\Service\UserInputValidator;
 
@@ -17,6 +18,7 @@ class AuthController extends WebController {
         private RegistrationService $registrationService,
         private AuthSession $authSession,
         private GuestDataMigrationService $guestDataMigrationService,
+        private PasswordResetService $passwordResetService,
         SessionManager $sessionManager
     ) {
         parent::__construct($sessionManager);
@@ -61,7 +63,7 @@ class AuthController extends WebController {
     public function registerForm(array $vars) : void {
         $this->redirectIfLoggedIn();
 
-        $this->renderAuthForm('register', 'Register | DLE Games Daily');
+        $this->renderAuthForm('register', 'Register | DLE Games Daily', $this->passwordRules());
     }
 
     public function register(array $vars) : void {
@@ -168,8 +170,91 @@ class AuthController extends WebController {
         }
     }
 
-    private function renderAuthForm(string $view, string $title, array $css = ['auth.css'], array $js = ['formHandler.js']) : void {
+
+
+    public function forgotPasswordForm(array $vars) : void {
+        $this->redirectIfLoggedIn();
+        $this->renderAuthForm('forgot-password', 'Forgot password | DLE Games Daily');
+    }
+
+    public function forgotPassword(array $vars) : void {
+        $this->redirectIfLoggedIn();
+
+        $email = trim($this->post('email'));
+
+        if(UserInputValidator::email($email) !== null) {
+            $this->sessionManager->setFlash('error', 'Please provide a valid email address.');
+            $this->sessionManager->setFlash('oldInput', ['email' => $email]);
+            $this->redirect('forgot-password');
+            return;
+        }
+
+        try {
+            $this->passwordResetService->requestReset($email);
+        } catch(\Throwable $e) {
+            error_log('Password reset request failed: ' . $e);
+        }
+
+        // Same message whether the account exists or not
+        $this->sessionManager->setFlash('success', 'If an account exists with this email, we sent the instructions to reset the password. If nothing arrives, wait a couple of minutes before trying again.');
+        $this->redirect('login');
+    }
+
+    public function resetPasswordForm(array $vars) : void {
+        $this->redirectIfLoggedIn();
+
+        // The token is in the URL: do not leak it through the Referer header
+        header('Referrer-Policy: no-referrer');
+
+        $token = $this->query('token');
+
+        if($token === '' || !$this->passwordResetService->isTokenValid($token)) {
+            $this->sessionManager->setFlash('error', 'This reset link is invalid or has expired. Request a new one.');
+            $this->redirect('forgot-password');
+            return;
+        }
+
+        $this->renderAuthForm('reset-password', 'Reset password | DLE Games Daily', [
+            'token' => $token,
+            ...$this->passwordRules()
+        ]);
+    }
+
+    public function resetPassword(array $vars) : void {
+        $this->redirectIfLoggedIn();
+
+        $token = $this->post('token');
+        $password = $this->post('password');
+        $confirmPassword = $this->post('confirm_password');
+
+        $errors = array_values(array_filter([
+            UserInputValidator::password($password),
+            $password !== $confirmPassword ? 'Passwords do not match.' : null
+        ]));
+
+        if(!empty($errors)) {
+            $this->sessionManager->setFlash('error', $errors);
+            $this->redirect('reset-password?token=' . urlencode($token));
+            return;
+        }
+
+        try {
+            $this->passwordResetService->resetPassword($token, $password);
+        } catch(AuthException $e) {
+            $this->sessionManager->setFlash('error', 'This reset link is invalid or has expired. Request a new one.');
+            $this->redirect('forgot-password');
+            return;
+        }
+
+        $this->sessionManager->setFlash('success', 'Password updated. You can now log in.');
+        $this->redirect('login');
+    }
+
+
+
+    private function renderAuthForm(string $view, string $title,  array $data = [], array $css = ['auth.css'], array $js = ['formHandler.js']) : void {
         $this->render("auth/{$view}", [
+            ...$data,
             'title' => $title,
             'css' => $css,
             'js' => $js
@@ -181,5 +266,12 @@ class AuthController extends WebController {
             $this->redirect('');
             return;
         }
+    }
+
+    private function passwordRules() : array {
+        return [
+            'passwordMin' => UserInputValidator::PASSWORD_MIN_LENGTH,
+            'passwordMax' => UserInputValidator::PASSWORD_MAX_LENGTH
+        ];
     }
 }

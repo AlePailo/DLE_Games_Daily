@@ -18,7 +18,14 @@ class AuthSession {
     public function attemptAutoLogin() : ?User {
         $userId = $this->sessionManager->getUserId();
         if($userId !== null) {
-            return $this->userRepository->findById($userId);
+            $user = $this->userRepository->findById($userId);
+
+            if($user === null || $this->isSessionStale($user)) {
+                $this->sessionManager->endAuthentication();
+                return null;
+            }
+
+            return $user;
         }
 
         $token = $this->sessionManager->getRememberToken();
@@ -44,6 +51,18 @@ class AuthSession {
         $this->rotateRememberToken($user->getId(), $hashedToken);
 
         return $user;
+    }
+
+    private function isSessionStale(User $user) : bool {
+        $changedAt = $user->passwordChangedAt();
+
+        if($changedAt === null) {
+            return false;
+        }
+
+        $authTime = $this->sessionManager->getAuthTime();
+
+        return $authTime === null || $authTime < $changedAt->getTimestamp();
     }
 
 

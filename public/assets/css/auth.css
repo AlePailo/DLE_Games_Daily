@@ -64,6 +64,14 @@ form {
 .form-group:focus-within > label {
     color: var(--purple-primary);
 }
+
+.form-row { 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap; 
+}
  
 input[type="text"],
 input[type="email"],
@@ -151,14 +159,16 @@ input:-webkit-autofill:active {
     color: var(--gray-main);
     margin: 0;
 }
- 
-.auth-footer a {
+
+.auth-footer a,
+.form-row a {
     color: var(--purple-primary);
     text-decoration: none;
     font-weight: 600;
 }
  
-.auth-footer a:hover {
+.auth-footer a:hover,
+.form-row a:hover {
     color: var(--white-main);
 }
  

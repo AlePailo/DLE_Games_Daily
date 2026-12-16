@@ -50,6 +50,7 @@ class SessionManager {
         $_SESSION['user_id'] = $userId;
         $_SESSION['username'] = $username;
         $_SESSION['user_icon_url'] = $userIconUrl;
+        $_SESSION['auth_time'] = time();
     }
 
     public function clearUserSession() : void {
@@ -82,6 +83,17 @@ class SessionManager {
         }
 
         return $data['path'];
+    }
+
+    public function getAuthTime() : ?int {
+        return isset($_SESSION['auth_time']) ? (int)$_SESSION['auth_time'] : null;
+    }
+
+    // Back to guest without destroying the session (flash and CSRF keep working)
+    public function endAuthentication() : void {
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['user_icon_url'], $_SESSION['auth_time']);
+        session_regenerate_id(true);
+        unset($_SESSION['csrf_token']);
     }
 
 

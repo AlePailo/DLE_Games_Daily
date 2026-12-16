@@ -26,6 +26,11 @@ return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/verify', [AuthController::class, 'verifyEmail']);
     $r->addRoute('POST', '/resend-verification', [AuthController::class, 'resendVerification']);
 
+    $r->addRoute('GET',  '/forgot-password', [AuthController::class, 'forgotPasswordForm']);
+    $r->addRoute('POST', '/forgot-password', [AuthController::class, 'forgotPassword']);
+    $r->addRoute('GET',  '/reset-password',  [AuthController::class, 'resetPasswordForm']);
+    $r->addRoute('POST', '/reset-password',  [AuthController::class, 'resetPassword']);
+
     $r->addRoute('GET', '/api/check/username', [UserApiController::class, 'checkUsername']);
 
     $r->addRoute('GET', '/api/leaderboards', [LeaderboardsApiController::class, 'fetch']);
