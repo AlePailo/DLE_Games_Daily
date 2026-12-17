@@ -17,6 +17,7 @@ return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/leaderboards', [LeaderboardsController::class, 'index']);
     $r->addRoute('GET', '/profile', [ProfileController::class, 'index', 'auth' => true]);
     $r->addRoute('POST', '/profile/update', [ProfileController::class, 'update', 'auth' => true]);
+    $r->addRoute('POST', '/profile/password', [ProfileController::class, 'changePassword', 'auth' => true]);
     
     $r->addRoute('GET', '/login', [AuthController::class, 'loginForm']);
     $r->addRoute('POST', '/login', [AuthController::class, 'login']);

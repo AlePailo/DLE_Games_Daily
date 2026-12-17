@@ -8,7 +8,7 @@ use App\Exception\AuthException;
 use App\Service\AuthSession;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
-use App\Service\PasswordResetService;
+use App\Service\PasswordService;
 use App\Service\RegistrationService;
 use App\Service\UserInputValidator;
 
@@ -18,7 +18,7 @@ class AuthController extends WebController {
         private RegistrationService $registrationService,
         private AuthSession $authSession,
         private GuestDataMigrationService $guestDataMigrationService,
-        private PasswordResetService $passwordResetService,
+        private PasswordService $passwordService,
         SessionManager $sessionManager
     ) {
         parent::__construct($sessionManager);
@@ -190,7 +190,7 @@ class AuthController extends WebController {
         }
 
         try {
-            $this->passwordResetService->requestReset($email);
+            $this->passwordService->requestReset($email);
         } catch(\Throwable $e) {
             error_log('Password reset request failed: ' . $e);
         }
@@ -208,7 +208,7 @@ class AuthController extends WebController {
 
         $token = $this->query('token');
 
-        if($token === '' || !$this->passwordResetService->isTokenValid($token)) {
+        if($token === '' || !$this->passwordService->isTokenValid($token)) {
             $this->sessionManager->setFlash('error', 'This reset link is invalid or has expired. Request a new one.');
             $this->redirect('forgot-password');
             return;
@@ -239,8 +239,14 @@ class AuthController extends WebController {
         }
 
         try {
-            $this->passwordResetService->resetPassword($token, $password);
+            $this->passwordService->resetPassword($token, $password);
         } catch(AuthException $e) {
+            if($e->getCode() === AuthException::SAME_PASSWORD) {
+                $this->sessionManager->setFlash('error', $e->getMessage());
+                $this->redirect('reset-password?token=' . urlencode($token));
+                return;
+            }
+
             $this->sessionManager->setFlash('error', 'This reset link is invalid or has expired. Request a new one.');
             $this->redirect('forgot-password');
             return;

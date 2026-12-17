@@ -8,6 +8,9 @@
  * @var array   $globalStats      ['games_played' => int, 'games_won' => int, 'win_rate' => float, 'max_streak' => int, 'avg_attempts' => float]
  * @var array   $avatars          Array di avatar predefiniti disponibili
  * @var string  $csrfToken
+ * 
+ * @var int     $passwordMin
+ * @var int     $passwordMax
  */
 
 ?>
@@ -188,5 +191,43 @@ $defaultFranchise = $hasFranchiseStats ? array_key_first($franchise_stats) : nul
             <?php endforeach; ?>
         </section>
     <?php endif; ?>
+
+    <section class="profile-section" aria-label="Security">
+        <h2 class="section-title underlined">Security</h2>
+
+        <details class="change-password">
+            <summary>Change password</summary>
+
+            <form method="POST" action="<?= BASE_URL ?>/profile/password" class="change-password-form" novalidate>
+                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+
+                <!-- Lets password managers update the right saved entry (the login identifier is the email) -->
+                <input type="text" name="account_email" value="<?= htmlspecialchars($user->getEmail()) ?>"
+                    autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" readonly>
+
+                <div class="form-group">
+                    <label for="current-password">Current password</label>
+                    <input type="password" name="current_password" id="current-password"
+                        autocomplete="current-password" required aria-required="true">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-password">New password</label>
+                    <input type="password" name="new_password" id="new-password"
+                        autocomplete="new-password" required aria-required="true"
+                        aria-describedby="new-password-hint">
+                    <small id="new-password-hint">Between <?= $passwordMin ?> and <?= $passwordMax ?> characters.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-new-password">Confirm new password</label>
+                    <input type="password" name="confirm_password" id="confirm-new-password"
+                        autocomplete="new-password" required aria-required="true">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update password</button>
+            </form>
+        </details>
+    </section>
 
 </div>

@@ -164,9 +164,9 @@ class UserRepository implements IUserRepository {
         $stmt->execute(['password_hash' => $passwordHash, 'user_id' => $userId]);
     }
 
-    public function touchPasswordChangedAt(int $userId) : void {
-        $stmt = $this->pdo->prepare("UPDATE users SET password_changed_at = NOW() WHERE id = :id");
-        $stmt->execute(['id' => $userId]);
+    public function touchPasswordChangedAt(int $userId, \DateTimeImmutable $at) : void {
+        $stmt = $this->pdo->prepare("UPDATE users SET password_changed_at = :at WHERE id = :id");
+        $stmt->execute(['id' => $userId, 'at' => $at->format('Y-m-d H:i:s')]);
     }
 
     public function deleteAllRememberTokens(int $userId) : void {

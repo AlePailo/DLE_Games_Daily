@@ -38,6 +38,6 @@ interface IUserRepository {
     public function updateProfile(int $id, string $newUsername, string $newUrl) : void;
 
     public function updatePasswordHash(int $userId, string $passwordHash) : void;
-    public function touchPasswordChangedAt(int $userId) : void;
+    public function touchPasswordChangedAt(int $userId, \DateTimeImmutable $at) : void;
     public function deleteAllRememberTokens(int $userId) : void;
 }

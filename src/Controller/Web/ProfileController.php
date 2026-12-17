@@ -7,8 +7,10 @@ use App\Core\SessionManager;
 use App\Exception\AuthException;
 use App\Service\AuthSession;
 use App\Service\AvatarService;
+use App\Service\PasswordService;
 use App\Service\ProfileService;
 use App\Service\UserFranchiseStatsService;
+use App\Service\UserInputValidator;
 
 class ProfileController extends WebController {
     public function __construct(
@@ -16,7 +18,8 @@ class ProfileController extends WebController {
         private ProfileService $profileService,
         private UserFranchiseStatsService $statsService,
         private AuthSession $authSession,
-        private AvatarService $avatarService
+        private AvatarService $avatarService,
+        private PasswordService $passwordService
     ) {
         parent::__construct($sessionManager);
     }
@@ -41,7 +44,8 @@ class ProfileController extends WebController {
             'franchise_stats'  => $franchiseStats,
             'avatars' => $this->avatarService->getAvailableAvatars(),
             'css' => ['profile.css'],
-            'js' => ['profile.js']
+            'js' => ['profile.js'],
+            ...$this->passwordRules()
         ]);
     }
 
@@ -72,5 +76,49 @@ class ProfileController extends WebController {
         }
 
         $this->redirect('profile');
+    }
+
+    public function changePassword(array $vars) : void {
+        $userId = $this->sessionManager->getUserId();
+
+        $currentPassword = $this->post('current_password');
+        $newPassword = $this->post('new_password');
+        $confirmPassword = $this->post('confirm_password');
+
+        $errors = array_values(array_filter([
+            $currentPassword === '' ? 'Current password is required.' : null,
+            UserInputValidator::password($newPassword),
+            $newPassword !== $confirmPassword ? 'Passwords do not match.' : null
+        ]));
+
+        if(!empty($errors)) {
+            $this->sessionManager->setFlash('error', $errors);
+            $this->redirect('profile');
+            return;
+        }
+
+        // Read it now: the service wipes every remember token
+        $hadRememberToken = $this->sessionManager->getRememberToken() !== null;
+
+        try {
+            $user = $this->passwordService->changePassword($userId, $currentPassword, $newPassword);
+        } catch(AuthException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->redirect('profile');
+            return;
+        }
+    
+        // Keep this device logged in: new session id, fresh auth_time, new remember token if it had one
+        $this->authSession->createSessionForUser($user, $hadRememberToken);
+
+        $this->sessionManager->setFlash('success', 'Password updated. Your other devices have been logged out.');
+        $this->redirect('profile');
+    }
+
+    private function passwordRules() : array {
+        return [
+            'passwordMin' => UserInputValidator::PASSWORD_MIN_LENGTH,
+            'passwordMax' => UserInputValidator::PASSWORD_MAX_LENGTH
+        ];
     }
 }

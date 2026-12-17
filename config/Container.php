@@ -29,7 +29,7 @@ use App\Service\GameService;
 use App\Service\GameSessionService;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
-use App\Service\PasswordResetService;
+use App\Service\PasswordService;
 use App\Service\ProfileService;
 use App\Service\RegistrationService;
 use App\Service\UserFranchiseStatsService;
@@ -81,5 +81,5 @@ return [
     UserFranchiseStatsService::class    => \DI\autowire(UserFranchiseStatsService::class),
     DailyChallengeService::class        => \DI\autowire(DailyChallengeService::class),
     GuestDataMigrationService::class    => \DI\autowire(GuestDataMigrationService::class),
-    PasswordResetService::class         => \DI\autowire(PasswordResetService::class)
+    PasswordService::class         => \DI\autowire(PasswordService::class)
 ];

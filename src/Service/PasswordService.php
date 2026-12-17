@@ -5,10 +5,11 @@ namespace App\Service;
 use App\Core\Mailer;
 use App\Core\Transaction;
 use App\Exception\AuthException;
+use App\Model\Entity\User;
 use App\Model\Repository\IPasswordResetRepository;
 use App\Model\Repository\IUserRepository;
 
-class PasswordResetService {
+class PasswordService {
     public function __construct(
         private IUserRepository $userRepository,
         private IPasswordResetRepository $passwordResetRepository,
@@ -52,34 +53,70 @@ class PasswordResetService {
 
     public function resetPassword(string $rawToken, string $newPassword) : void {
         $hashedToken = hash('sha256', $rawToken);
-        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
 
-        $userId = $this->transaction->run(function() use($hashedToken, $newHash) {
+        $userId = $this->transaction->run(function() use($hashedToken, $newPassword) {
             $userId = $this->passwordResetRepository->findValidUserId($hashedToken, true);
 
             if($userId === null) {
                 throw AuthException::invalidToken();
             }
 
-            $this->userRepository->updatePasswordHash($userId, $newHash);
-            $this->userRepository->touchPasswordChangedAt($userId);
-            $this->userRepository->deleteAllRememberTokens($userId);
+            $current = $this->userRepository->findUserPasswordByUserId($userId);
+
+            if($current !== null && $current->verifyPassword($newPassword)) {
+                throw AuthException::samePassword();
+            }
+
+            $this->applyNewPassword($userId, $newPassword);
 
             // Being able to use the link proves control of the mailbox
             $this->userRepository->markAsVerified($userId);
             $this->userRepository->removeVerificationToken($userId);
-
             $this->passwordResetRepository->delete($userId);
 
             return $userId;
         });
 
-        try {
-            $user = $this->userRepository->findById($userId);
+        $user = $this->userRepository->findById($userId);
+        if($user !== null) {
+            $this->notifyPasswordChanged($user);
+        }
+    }
 
-            if($user !== null) {
-                $this->mailer->sendPasswordChanged($user->getEmail());
+    public function changePassword(int $userId, string $currentPassword, string $newPassword) : User {
+        $this->transaction->run(function() use($userId, $currentPassword, $newPassword) {
+            $userPassword = $this->userRepository->findUserPasswordByUserId($userId);
+
+            if($userPassword === null || !$userPassword->verifyPassword($currentPassword)) {
+                throw AuthException::incorrectPassword();
             }
+
+            if($currentPassword === $newPassword) {
+                throw AuthException::samePassword();
+            }
+
+            $this->applyNewPassword($userId, $newPassword);
+
+            $this->passwordResetRepository->delete($userId);
+        });
+
+        $user = $this->userRepository->findById($userId)
+            ?? throw new \RuntimeException('User not found after password change.');
+        
+        $this->notifyPasswordChanged($user);
+
+        return $user;
+    }
+
+    private function applyNewPassword(int $userId, string $newPassword) : void {
+        $this->userRepository->updatePasswordHash($userId, password_hash($newPassword, PASSWORD_DEFAULT));
+        $this->userRepository->touchPasswordChangedAt($userId, new \DateTimeImmutable());
+        $this->userRepository->deleteAllRememberTokens($userId);
+    }
+
+    private function notifyPasswordChanged(User $user) : void {
+        try {
+            $this->mailer->sendPasswordChanged($user->getEmail());
         } catch(\Throwable $e) {
             error_log('Password changed email failed: ' . $e->getMessage());
         }

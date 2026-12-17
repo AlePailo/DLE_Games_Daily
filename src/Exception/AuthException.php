@@ -14,6 +14,8 @@ class AuthException extends \RuntimeException {
     public const INVALID_AVATAR = 109;
     public const EMAIL_SEND_FAILED = 110;
     public const INVALID_INPUT = 111;
+    public const SAME_PASSWORD = 112;
+    public const INCORRECT_PASSWORD = 113;
 
     public static function invalidCredentials() : self {
         return new self('Invalid credentials.', self::INVALID_CREDENTIALS);
@@ -57,5 +59,13 @@ class AuthException extends \RuntimeException {
 
     public static function invalidInput(string $message) : self {
         return new self($message, self::INVALID_INPUT);
+    }
+
+    public static function samePassword() : self {
+        return new self('The new password must be different from the current one.', self::SAME_PASSWORD);
+    }
+
+    public static function incorrectPassword() : self {
+        return new self('Current password is incorrect.', self::INCORRECT_PASSWORD);
     }
 }
