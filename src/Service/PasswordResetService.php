@@ -54,7 +54,7 @@ class PasswordResetService {
         $hashedToken = hash('sha256', $rawToken);
         $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
 
-        $this->transaction->run(function() use($hashedToken, $newHash) {
+        $userId = $this->transaction->run(function() use($hashedToken, $newHash) {
             $userId = $this->passwordResetRepository->findValidUserId($hashedToken, true);
 
             if($userId === null) {
@@ -70,6 +70,18 @@ class PasswordResetService {
             $this->userRepository->removeVerificationToken($userId);
 
             $this->passwordResetRepository->delete($userId);
+
+            return $userId;
         });
+
+        try {
+            $user = $this->userRepository->findById($userId);
+
+            if($user !== null) {
+                $this->mailer->sendPasswordChanged($user->getEmail());
+            }
+        } catch(\Throwable $e) {
+            error_log('Password changed email failed: ' . $e->getMessage());
+        }
     }
 }

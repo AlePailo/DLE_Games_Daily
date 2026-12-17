@@ -55,6 +55,22 @@ class Mailer {
         $this->mailer->send();
     }
 
+    public function sendPasswordChanged(string $toEmail) : void {
+        $link = sprintf('%s%s/forgot-password', rtrim($_ENV['APP_URL'], '/'), BASE_URL);
+
+        $this->mailer->clearAddresses();
+        $this->mailer->addAddress($toEmail);
+        $this->mailer->isHTML(true);
+        $this->mailer->Subject = 'Your password was changed - DLE Games Daily';
+        $this->mailer->Body = "<h2>Password changed</h2>
+            <p>The password of your account was just changed.</p>
+            <p>If it was you, no action is needed. If it wasn't you, <a href='{$link}'>reset your password</a> right away.</p>
+        ";
+        $this->mailer->AltBody = "Your password was changed. If it wasn't you, reset it here: {$link}";
+
+        $this->mailer->send();
+    }
+
     private function buildLink(string $path, string $rawToken) : string {
         $link = sprintf('%s%s/%s?token=%s', rtrim($_ENV['APP_URL'], '/'), BASE_URL, $path, urlencode($rawToken));
 
