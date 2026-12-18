@@ -107,6 +107,6 @@ class AuthSession {
             $this->sessionManager->clearRememberCookie();
         }
         
-        $this->sessionManager->clearUserSession();
+        $this->sessionManager->endAuthentication();
     }
 }

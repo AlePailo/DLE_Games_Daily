@@ -228,6 +228,12 @@ $defaultFranchise = $hasFranchiseStats ? array_key_first($franchise_stats) : nul
                 <button type="submit" class="btn btn-primary">Update password</button>
             </form>
         </details>
+        <form method="POST" action="<?= BASE_URL ?>/logout" class="logout-form">
+            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
     </section>
+
+    
 
 </div>

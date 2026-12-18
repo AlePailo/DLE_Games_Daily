@@ -1,3 +1,9 @@
+<?php 
+/**
+ * @var string  $csrfToken
+ */
+?>
+
 <aside id="main-sidebar" class="sidebar" aria-label="Main navigation menu">
     <div class="sidebar-header">
         <!--<span class="logo">DLE Games Daily</span>-->
@@ -29,4 +35,14 @@
             </li>
         </ul>
     </nav>
+
+    <?php if(!empty($username)): ?>
+        <form action="<?= BASE_URL ?>/logout" method="POST" class="sidebar-logout">
+            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+            <button type="submit" title="logout">
+                <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+                <span class="menu-text">Log out</span>
+            </button>
+        </form>
+    <?php endif; ?>
 </aside>
