@@ -7,29 +7,12 @@
 }
 
 :root {
-    --black-main: #0A0A0A;
-    --black-secondary: #0F0F0F;
-    --black-tertiary: #161616;
-    --selection-light: #363636;
-
-    --purple-active-bg: rgba(139, 92, 246, 0.1);
-    --purple-primary: #7C86FF;
-    --purple-secondary: #191332;
-    --purple-accent:#4F39F6;
-
-    --white-main: #F3F4F6;
-    --gray-main: #848586;
-
-    --boh: #18132E;
-
     --bottom-nav-height: 65px;
-
-    --text-muted: #a0a0b0;
 }
 
 body {
-    background: var(--black-main);
-    color: var(--white-main);
+    background: var(--bg-page);
+    color: var(--text);
     display: flex;
     flex-direction: column;
     height: 100dvh;
@@ -61,28 +44,42 @@ a {
 }
 
 .toast {
-    background: rgba(18, 18, 18, 0.9);
+    background: var(--bg-toast);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
+    border: 1px solid var(--border);
+    color: var(--text);
     padding: 16px;
     border-radius: 12px;
     min-width: 300px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    box-shadow: 0 10px 30px var(--shadow-color);
     animation: slideIn 0.3s ease-out forwards;
     position: relative;
     overflow: hidden;
 }
 
-.toast-success { border-left: 4px solid #4ade80; }
-.toast-error   { border-left: 4px solid #f87171; }
+.toast-success { border-left: 4px solid var(--success); }
+.toast-error   { border-left: 4px solid var(--danger); }
 
-.toast-content { display: flex; align-items: center; gap: 12px; }
-.toast-icon { font-weight: bold; font-size: 1.2rem; }
-.toast-close { background: none; border: none; color: #666; cursor: pointer; font-size: 1.5rem; }
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toast-icon {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--text-subtle);
+    cursor: pointer;
+    font-size: 1.5rem;
+}
 
 .toast-progress {
     position: absolute;
@@ -90,7 +87,7 @@ a {
     left: 0;
     height: 3px;
     width: 100%;
-    background: rgba(255,255,255,0.2);
+    background: var(--border-strong);
     transform-origin: left;
     animation: progress var(--toast-duration, 5s) linear forwards;
 }
@@ -114,9 +111,9 @@ a {
 }
 
 
-.toast-success .toast-icon::before { content: '✓'; color: #4ade80; }
-.toast-error   .toast-icon::before { content: '✕'; color: #f87171; }
-.toast-info    .toast-icon::before { content: 'ℹ'; color: #60a5fa; }
+.toast-success .toast-icon::before { content: '✓'; color: var(--success); }
+.toast-error   .toast-icon::before { content: '✕'; color: var(--danger); }
+.toast-info    .toast-icon::before { content: 'ℹ'; color: var(--info); }
 
 svg {
     width: 24px;
@@ -128,7 +125,7 @@ svg {
 
 html {
     scrollbar-width: thin;
-    scrollbar-color: #3e3e3e #121212;
+    scrollbar-color: var(--scrollbar-thumb) var(--bg-surface);
 }
 
 ::-webkit-scrollbar {
@@ -137,17 +134,17 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-    background: #121212; 
+    background: var(--bg-surface); 
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #3e3e3e; 
+    background: var(--scrollbar-thumb); 
     border-radius: 20px;
-    border: 2px solid #121212;
+    border: 2px solid var(--bg-surface);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #555555;
+    background: var(--scrollbar-thumb-hover);
 }
 
 ::-webkit-scrollbar-button {
@@ -186,16 +183,16 @@ html {
 }
 
 .btn-primary {
-    background-color: var(--purple-primary, #8b5cf6);
-    color: var(--white-main);
+    background-color: var(--accent);
+    color: var(--text);
     border: 1px solid transparent;
-    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
+    box-shadow: 0 2px 8px var(--accent-a20);
 }
 
 .btn-primary:hover {
-    background-color: var(--purple-accent);
+    background-color: var(--accent-strong);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+    box-shadow: 0 4px 12px var(--accent-a35);
 }
 
 .btn-primary:active {
@@ -203,7 +200,7 @@ html {
 }
 
 .section-card {
-    background: rgba(30, 30, 45, 0.4);
+    background: var(--bg-card);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-radius: 16px;
@@ -226,17 +223,17 @@ section {
     left: 0;
     width: 45px;
     height: 2.5px;
-    background-color: var(--purple-primary);
+    background-color: var(--accent);
     border-radius: 2px;
 }
 
 
 
 .franchise-select {
-    background: var(--black-tertiary);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    color: var(--white-main);
+    color: var(--text);
     font-size: 0.9rem;
     padding: 0.5rem 0.75rem;
     cursor: pointer;
@@ -246,7 +243,7 @@ section {
 }
 
 .franchise-select:focus {
-    border-color: var(--purple-primary);
+    border-color: var(--accent);
 }
 
 .franchise-select:disabled {
@@ -256,6 +253,55 @@ section {
 
 
 
+/* ---------- Forms general styling ---------- */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-group > label {
+    color: var(--text-subtle);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+}
+
+
+.form-group:focus-within > label {
+    color: var(--accent);
+}
+
+:where([type="text"], input[type="email"], input[type="password"]) {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    width: 100%;
+}
+ 
+:where([type="text"]:focus, input[type="email"]:focus, input[type="password"]):focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+ 
+/* Autofill override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--bg-raised) inset !important;
+    -webkit-text-fill-color: var(--text) !important;
+}
+
+
 /* Non supported browsers basic styling fallback */
 
 .franchise-select {
@@ -263,8 +309,8 @@ section {
 }
 
 .franchise-select option {
-    background: var(--black-tertiary);
-    color: var(--white-main);
+    background: var(--bg-raised);
+    color: var(--text);
 }
 
 

@@ -10,11 +10,11 @@
     font-size: 2rem;
     font-weight: 700;
     margin: 0 0 0.5rem 0;
-    color: var(--white-main);
+    color: var(--text);
 }
 
 .header-titles p {
-    color: var(--gray-main);
+    color: var(--text-subtle);
     margin: 0;
     font-size: 0.95rem;
 }
@@ -37,19 +37,19 @@
 .search-wrapper input {
     width: 100%;
     padding: 12px 16px 12px 45px;
-    background-color: var(--black-secondary);
-    border: 1.5px solid var(--black-tertiary);
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--bg-raised);
     border-radius: 10px;
-    color: var(--white-main);
+    color: var(--text);
     font-size: 0.95rem;
     transition: all 0.2s ease;
 }
 
 .search-wrapper input:focus {
     outline: none;
-    border-color: var(--purple-primary);
-    background-color: var(--black-tertiary);
-    box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.15);
+    border-color: var(--accent);
+    background-color: var(--bg-raised);
+    box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 

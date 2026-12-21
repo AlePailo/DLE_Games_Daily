@@ -1,6 +1,6 @@
 .home-hero {
-    background: rgba(30, 30, 45, 0.4); 
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card); 
+    border: 1px solid var(--border-subtle);
     border-radius: 16px;
     padding: 3rem;
     text-align: left;
@@ -36,7 +36,7 @@
 }
 
 .onboarding-grid .step {
-    border: 1px solid rgba(255, 255, 255, 0.05); 
+    border: 1px solid var(--border-subtle); 
     padding: 2.5rem 2rem;
     text-align: center;
     position: relative;
@@ -51,10 +51,10 @@
 
 .onboarding-grid .step:hover {
     transform: translateY(-8px);
-    border-color: var(--purple-primary);
-    background: var(--black-tertiary);
+    border-color: var(--accent);
+    background: var(--bg-raised);
     
-    box-shadow: 0 15px 30px rgba(168, 85, 247, 0.1); 
+    box-shadow: 0 15px 30px var(--accent-a10); 
 }
 
 .onboarding-grid .step-icon-wrapper {
@@ -65,8 +65,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: rgba(168, 85, 247, 0.1); 
-    color: var(--purple-primary, #a855f7);
+    background: var(--accent-a10); 
+    color: var(--accent);
     transition: all 0.3s ease;
 }
 
@@ -74,8 +74,8 @@
     width: 50px;
     height: 50px;
     stroke-width: 2px;
-    fill: var(--purple-primary);
-    stroke: var(--purple-primary);
+    fill: var(--accent);
+    stroke: var(--accent);
 }
 
 /* 5. Testi interni */
@@ -87,7 +87,7 @@
 
 .onboarding-grid .step p {
     font-size: 0.95rem;
-    color: #a0a0b0;
+    color: var(--text-muted);
     line-height: 1.6;
     margin: 0;
 }
@@ -97,7 +97,7 @@
     font-size: 2.5rem;
     display: inline-block;
     margin-bottom: 1.25rem;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 4px 8px var(--shadow-color-soft));
 }
 
 

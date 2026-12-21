@@ -18,13 +18,13 @@ main {
     background-image: 
         radial-gradient(
             circle at 0% 0%, 
-            var(--boh) 0%,
-            var(--black-secondary) 50%,
+            var(--accent-deep) 0%,
+            var(--bg-surface) 50%,
             transparent 60%                
         );
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 20px 50px var(--shadow-color);
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
@@ -34,7 +34,7 @@ main {
     text-align: center;
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--white-main);
+    color: var(--text);
     margin: 0;
 }
 
@@ -47,60 +47,12 @@ form {
     gap: 1rem;
 }
 
-.form-group {
-    gap: 0.4rem;
-}
-
-.form-group > label {
-    color: var(--gray-main);
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    transition: color 0.2s ease;
-}
-
-
-.form-group:focus-within > label {
-    color: var(--purple-primary);
-}
-
 .form-row { 
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: .5rem;
     flex-wrap: wrap; 
-}
- 
-input[type="text"],
-input[type="email"],
-input[type="password"] {
-    background: var(--black-tertiary);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    color: var(--white-main);
-    font-size: 1rem;
-    padding: 0.75rem 1rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    outline: none;
-    width: 100%;
-}
- 
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus {
-    border-color: var(--purple-primary);
-    box-shadow: 0 0 0 3px rgba(124, 134, 255, 0.15);
-}
- 
-/* Autofill override */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 30px var(--black-tertiary) inset !important;
-    -webkit-text-fill-color: var(--white-main) !important;
 }
  
 /* Checkbox row */
@@ -113,14 +65,14 @@ input:-webkit-autofill:active {
 .form-check input[type="checkbox"] {
     width: 16px;
     height: 16px;
-    accent-color: var(--purple-primary);
+    accent-color: var(--accent);
     cursor: pointer;
     flex-shrink: 0;
 }
  
 .form-check label {
     font-size: 0.9rem;
-    color: var(--gray-main);
+    color: var(--text-subtle);
     cursor: pointer;
 }
  
@@ -132,8 +84,8 @@ input:-webkit-autofill:active {
     width: 100%;
     padding: 0.8rem 1rem;
     margin-top: 0.5rem;
-    background: var(--purple-accent);
-    color: var(--white-main);
+    background: var(--accent-strong);
+    color: var(--text);
     border: none;
     border-radius: 8px;
     font-size: 1rem;
@@ -144,8 +96,8 @@ input:-webkit-autofill:active {
  
 .btn-auth:hover,
 .btn-auth:focus-visible {
-    background: var(--purple-primary);
-    box-shadow: 0 4px 20px rgba(124, 134, 255, 0.35);
+    background: var(--accent);
+    box-shadow: 0 4px 20px var(--accent-a35);
 }
  
 .btn-auth:active {
@@ -156,20 +108,20 @@ input:-webkit-autofill:active {
 .auth-footer {
     text-align: center;
     font-size: 0.9rem;
-    color: var(--gray-main);
+    color: var(--text-subtle);
     margin: 0;
 }
 
 .auth-footer a,
 .form-row a {
-    color: var(--purple-primary);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
 }
  
 .auth-footer a:hover,
 .form-row a:hover {
-    color: var(--white-main);
+    color: var(--text);
 }
  
 /* ==========================================================================
@@ -179,8 +131,8 @@ input:-webkit-autofill:active {
 .resend-card {
     width: 100%;
     padding: 1.5rem 2.5rem;
-    background: rgba(124, 134, 255, 0.05);
-    border: 1px solid rgba(124, 134, 255, 0.2);
+    background: var(--accent-a10);
+    border: 1px solid var(--accent-a20);
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -206,9 +158,9 @@ input:-webkit-autofill:active {
 .btn-resend {
     padding: 0.75rem 1.25rem;
     background: transparent;
-    border: 1px solid rgba(124, 134, 255, 0.4);
+    border: 1px solid var(--accent-a45);
     border-radius: 8px;
-    color: var(--purple-primary);
+    color: var(--accent);
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
@@ -217,8 +169,8 @@ input:-webkit-autofill:active {
 }
  
 .btn-resend:hover {
-    background: rgba(124, 134, 255, 0.1);
-    border-color: var(--purple-primary);
+    background: var(--accent-a10);
+    border-color: var(--accent);
 }
  
 @keyframes fadeSlideDown {
@@ -239,17 +191,17 @@ input:-webkit-autofill:active {
 .auth-back {
     text-align: center;
     font-size: 0.85rem;
-    color: var(--gray-main);
+    color: var(--text-subtle);
 }
  
 .auth-back a {
-    color: var(--gray-main);
+    color: var(--text-subtle);
     text-decoration: none;
     transition: color 0.2s ease;
 }
  
 .auth-back a:hover {
-    color: var(--white-main);
+    color: var(--text);
 }
  
 /* ==========================================================================

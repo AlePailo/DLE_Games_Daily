@@ -23,7 +23,7 @@ class WebController extends BaseController {
         ];
 
         // CSS
-        $defaultCss = ['base.css', 'layout/app-shell.css'];
+        $defaultCss = ['tokens.css', 'base.css', 'layout/app-shell.css'];
         if($requiresNav) {
             $defaultCss[] = 'layout/navigation.css';
         }

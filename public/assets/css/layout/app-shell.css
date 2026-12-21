@@ -9,7 +9,7 @@ footer {
     height: 100vh;
     overflow: hidden;
     padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-    background: var(--black-tertiary);
+    background: var(--bg-raised);
 }
 
 .main-wrapper {
@@ -18,7 +18,7 @@ footer {
     min-width: 0;
     height: 100%;
     overflow: hidden;
-    background: var(--black-main);
+    background: var(--bg-page);
 }
 
 #main-content {

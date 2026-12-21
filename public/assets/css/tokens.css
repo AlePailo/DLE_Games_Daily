@@ -1,0 +1,87 @@
+/* =====================================================================
+   Design tokens
+   The ONLY file allowed to contain raw color values.
+   Components use the "roles" section; raw values live in the palette.
+   Need a color that has no role yet? Add a role here, never a one-off hex.
+   ===================================================================== */
+
+:root {
+    /* ---------- 1. Palette (raw values) ---------- */
+    --neutral-950: #0a0a0a;
+    --neutral-925: #0f0f0f;
+    --neutral-900: #161616;
+    --neutral-800: #3e3e3e;
+    --neutral-700: #555555;
+    --neutral-400: #848586;
+    --neutral-300: #a0a0b0;
+    --neutral-100: #f3f4f6;
+
+    --violet-400: #7c86ff;
+    --violet-600: #4f39f6;
+    --violet-950: #191332;
+
+    --green-400: #4ade80;
+    --red-400: #f87171;
+    --blue-400: #60a5fa;
+
+    --gold-400: #ffd700;
+    --silver-400: #c0c0c0;
+    --bronze-500: #cd7f32;
+
+    /* ---------- 2. Roles (what the components use) ---------- */
+
+    /* Surfaces */
+    --bg-page: var(--neutral-950);
+    --bg-surface: var(--neutral-925);
+    --bg-raised: var(--neutral-900);
+    --bg-card: rgb(30 30 45 / 0.4);
+    --bg-toast: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+    --surface-hover: rgb(255 255 255 / 0.05);
+
+    /* Text */
+    --text: var(--neutral-100);
+    --text-muted: var(--neutral-300);
+    --text-subtle: var(--neutral-400);
+
+    /* Borders */
+    --border-subtle: rgb(255 255 255 / 0.05);
+    --border: rgb(255 255 255 / 0.08);
+    --border-strong: rgb(255 255 255 / 0.2);
+
+    /* Accent and its tints (a10 = 10% opacity, and so on) */
+    --accent: var(--violet-400);
+    --accent-strong: var(--violet-600);
+    --accent-deep: var(--violet-950);
+    --accent-a10: color-mix(in srgb, var(--accent) 10%, transparent);
+    --accent-a20: color-mix(in srgb, var(--accent) 20%, transparent);
+    --accent-a30: color-mix(in srgb, var(--accent) 30%, transparent);
+    --accent-a35: color-mix(in srgb, var(--accent) 35%, transparent);
+    --accent-a45: color-mix(in srgb, var(--accent) 45%, transparent);
+    --focus-ring: color-mix(in srgb, var(--accent) 15%, transparent);
+
+    /* Status */
+    --success: var(--green-400);
+    --success-soft: color-mix(in srgb, var(--success) 15%, transparent);
+    --success-border: color-mix(in srgb, var(--success) 30%, transparent);
+    --danger: var(--red-400);
+    --danger-soft: color-mix(in srgb, var(--danger) 15%, transparent);
+    --danger-border: color-mix(in srgb, var(--danger) 30%, transparent);
+    --info: var(--blue-400);
+
+    /* Ranking and favourites */
+    --gold: var(--gold-400);
+    --silver: var(--silver-400);
+    --bronze: var(--bronze-500);
+
+    /* Shadows and overlays (geometry stays in each component) */
+    --shadow-color: rgb(0 0 0 / 0.5);
+    --shadow-color-soft: rgb(0 0 0 / 0.25);
+    --scrim-weak: rgb(0 0 0 / 0.2);
+    --scrim: rgb(0 0 0 / 0.6);
+    --scrim-strong: rgb(0 0 0 / 0.8);
+    --overlay: rgb(0 0 0 / 0.75);
+
+    /* Scrollbars */
+    --scrollbar-thumb: var(--neutral-800);
+    --scrollbar-thumb-hover: var(--neutral-700);
+}

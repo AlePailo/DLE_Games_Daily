@@ -58,7 +58,7 @@
 }
 
 .game-subtitle {
-    color: var(--text-muted, #a0a0b0);
+    color: var(--text-muted);
     font-size: 1.1rem;
 }
 
@@ -81,18 +81,18 @@
     width: 100%;
     padding: 1rem 1.5rem;
     padding-right: 3rem;
-    background-color: #1a1a24;
-    border: 2px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--bg-raised);
+    border: 2px solid var(--border);
     border-radius: 12px;
-    color: #ffffff;
+    color: var(--text);
     font-size: 1.1rem;
     transition: all 0.3s ease;
 }
 
 .search-input:focus {
     outline: none;
-    border-color: var(--purple-primary, #a855f7);
-    box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+    border-color: var(--accent);
+    box-shadow: 0 0 15px var(--focus-ring);
 }
 
 .search-input-clear {
@@ -105,7 +105,7 @@
 }
 
 .search-input-clear > svg {
-    stroke: var(--white-main);
+    stroke: var(--text);
 }
 
 .autocomplete-dropdown {
@@ -113,12 +113,12 @@
     top: calc(100% + 8px);
     left: 0;
     width: 100%;
-    background-color: #1a1a24;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--bg-raised);
+    border: 1px solid var(--border);
     border-radius: 12px;
     max-height: 400px;
     overflow-y: auto;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 25px var(--shadow-color);
 }
 
 .autocomplete-dropdown:not(.is-open) {
@@ -129,16 +129,16 @@
     display: flex;
     align-items: center;
     padding: 1rem;
-    outline: 1px solid var(--gray-main);
+    outline: 1px solid var(--text-subtle);
 }
 
 .autocomplete-item.active {
-    background: var(--black-tertiary);
-    color: var(--purple-primary)
+    background: var(--bg-raised);
+    color: var(--accent)
 }
 
 .autocomplete-item:hover {
-    background: var(--gray-main);
+    background: var(--text-subtle);
 }
 
 .autocomplete-name {
@@ -153,8 +153,8 @@
     width: 100%;
     overflow-x: auto;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    background-color: #12121a;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
     
     -webkit-overflow-scrolling: touch; 
 }
@@ -163,7 +163,7 @@
     height: 6px;
 }
 .table-responsive-wrapper::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: var(--scrollbar-thumb);
     border-radius: 10px;
 }
 
@@ -179,18 +179,18 @@
 
 .guesses-table th {
     border-radius: 8px;
-    background-color: #1a1a24;
-    color: #ffffff;
+    background-color: var(--bg-raised);
+    color: var(--text);
     font-weight: 600;
     padding: 1rem;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 2px solid var(--border-subtle);
 }
 
 .guesses-table td {
     border-radius: 8px;
     /*padding: 1.25rem 1rem;*/
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    color: #e0e0e0;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text);
 }
 
 .animate-row-entry .guess-cell {
@@ -199,15 +199,15 @@
 }
 
 .guess-cell.correct {
-    background-color: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-    border: 1px solid rgba(34, 197, 94, 0.3);
+    background-color: var(--success-soft);
+    color: var(--success);
+    border: 1px solid var(--success-border);
 }
 
 .guess-cell.wrong {
-    background-color: rgba(239, 68, 68, 0.15);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    background-color: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
 }
 
 img.character-icon, .autocomplete-img {
@@ -242,15 +242,15 @@ img.character-icon, .autocomplete-img {
 .modal-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.75);
+    background: var(--overlay);
     backdrop-filter: blur(4px);
 }
 
 .modal-content {
     position: relative;
     z-index: 1;
-    background: #12121a;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 2rem;
     width: 100%;
@@ -271,7 +271,7 @@ img.character-icon, .autocomplete-img {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--gray-main);
+    color: var(--text-subtle);
     transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -282,8 +282,8 @@ img.character-icon, .autocomplete-img {
 }
 
 .modal-close:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--white-main);
+    background: var(--surface-hover);
+    color: var(--text);
 }
 
 .modal-header {
@@ -293,7 +293,7 @@ img.character-icon, .autocomplete-img {
     gap: 0.75rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--border-subtle);
     text-align: center;
 }
 
@@ -302,13 +302,13 @@ img.character-icon, .autocomplete-img {
     height: 100px;
     border-radius: 12px;
     object-fit: cover;
-    border: 2px solid rgba(124, 134, 255, 0.3);
+    border: 2px solid var(--accent-a30);
 }
 
 #modal-title {
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--white-main);
+    color: var(--text);
     margin: 0;
 }
 
@@ -319,7 +319,7 @@ img.character-icon, .autocomplete-img {
 }
 
 .modal-header span {
-    color: var(--purple-primary);
+    color: var(--accent);
     font-weight: 700;
 }
 
@@ -331,8 +331,8 @@ img.character-icon, .autocomplete-img {
 }
 
 #modal-stats > div {
-    background: #1a1a24;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 10px;
     padding: 0.875rem 1rem;
     display: flex;
@@ -345,7 +345,7 @@ img.character-icon, .autocomplete-img {
 #modal-stats > div span {
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--white-main);
+    color: var(--text);
 }
 
 /* Guest CTA */
@@ -377,22 +377,22 @@ img.character-icon, .autocomplete-img {
 }
 
 #modal-guest a:first-of-type {
-    background: var(--purple-primary);
-    color: var(--white-main);
+    background: var(--accent);
+    color: var(--text);
 }
 
 #modal-guest a:first-of-type:hover {
-    background: var(--purple-accent);
+    background: var(--accent-strong);
 }
 
 #modal-guest a:last-of-type {
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--white-main);
+    border: 1px solid var(--border);
+    color: var(--text);
 }
 
 #modal-guest a:last-of-type:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-hover);
 }
 
 /* ==========================================================================
@@ -406,10 +406,10 @@ img.character-icon, .autocomplete-img {
     gap: 0.5rem;
     margin-bottom: 1rem;
     padding: 0.5rem 1rem;
-    background: rgba(124, 134, 255, 0.1);
-    border: 1px solid rgba(124, 134, 255, 0.25);
+    background: var(--accent-a10);
+    border: 1px solid var(--accent-a30);
     border-radius: 8px;
-    color: var(--purple-primary);
+    color: var(--accent);
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
@@ -418,8 +418,8 @@ img.character-icon, .autocomplete-img {
 
 #open-result-modal:hover, 
 #surrender-btn:hover {
-    background: rgba(124, 134, 255, 0.2);
-    border-color: rgba(124, 134, 255, 0.4);
+    background: var(--accent-a20);
+    border-color: var(--accent-a45);
 }
 
 
