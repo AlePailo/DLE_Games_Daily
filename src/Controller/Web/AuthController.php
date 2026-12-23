@@ -5,10 +5,12 @@ namespace App\Controller\Web;
 use App\Controller\WebController;
 use App\Core\SessionManager;
 use App\Exception\AuthException;
+use App\Exception\TooManyRequestsException;
 use App\Service\AuthSession;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
 use App\Service\PasswordService;
+use App\Service\RateLimiter;
 use App\Service\RegistrationService;
 use App\Service\UserInputValidator;
 
@@ -19,6 +21,7 @@ class AuthController extends WebController {
         private AuthSession $authSession,
         private GuestDataMigrationService $guestDataMigrationService,
         private PasswordService $passwordService,
+        private RateLimiter $rateLimiter,
         SessionManager $sessionManager
     ) {
         parent::__construct($sessionManager);
@@ -44,12 +47,34 @@ class AuthController extends WebController {
             return;
         }
 
+        $ip = $this->rateLimiter->clientIp();
+        $buckets = [
+            ['login_email_ip', $email . '|' . $ip],
+            ['login_ip', $ip],
+            ['login_email', $email]
+        ];
+
         try {
+            foreach($buckets as [$rule, $subject]) {
+                $this->rateLimiter->check($rule, $subject);
+            }
+
             $user = $this->loginService->loginLocal($email, $password);
+            $this->rateLimiter->clear('login_email_ip', $email . '|' . $ip);
             $this->authSession->createSessionForUser($user, $remember);
             $this->adoptGuestProgress($user->getId());
             $this->redirect($this->sessionManager->pullIntendedUrl() ?? '');
+        } catch(TooManyRequestsException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->sessionManager->setFlash('oldInput', ['email' => $email]);
+            $this->redirect('login');
+            return;
         } catch(AuthException $e) {
+            if($e->getCode() === AuthException::INVALID_CREDENTIALS) {
+                foreach($buckets as [$rule, $subject]) {
+                    $this->rateLimiter->hit($rule, $subject);
+                }
+            }
             if ($e->getCode() === AuthException::EMAIL_NOT_VERIFIED) {
                 $this->sessionManager->setFlash('show_resend', true);
             }
@@ -142,6 +167,9 @@ class AuthController extends WebController {
             $this->registrationService->resendVerification($email);
             $this->sessionManager->setFlash('success', 'If an account exists with this email, a new verification link has been sent.');
             $this->redirect('login');
+        } catch(TooManyRequestsException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->redirect('login');
         } catch (AuthException $e) {
             $this->sessionManager->setFlash('error', $e->getMessage());
             $this->redirect('login');
@@ -190,7 +218,13 @@ class AuthController extends WebController {
         }
 
         try {
+            $this->rateLimiter->attempt('forgot_email', $email);
             $this->passwordService->requestReset($email);
+        } catch(TooManyRequestsException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->sessionManager->setFlash('oldInput', ['email' => $email]);
+            $this->redirect('forgot-password');
+            return;
         } catch(\Throwable $e) {
             error_log('Password reset request failed: ' . $e);
         }
@@ -239,7 +273,12 @@ class AuthController extends WebController {
         }
 
         try {
+            $this->rateLimiter->attempt('reset_ip', $this->rateLimiter->clientIp());
             $this->passwordService->resetPassword($token, $password);
+        } catch(TooManyRequestsException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->redirect('reset-password?token=' . urlencode($token));
+            return;
         } catch(AuthException $e) {
             if($e->getCode() === AuthException::SAME_PASSWORD) {
                 $this->sessionManager->setFlash('error', $e->getMessage());

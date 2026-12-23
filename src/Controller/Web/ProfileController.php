@@ -5,10 +5,12 @@ namespace App\Controller\Web;
 use App\Controller\WebController;
 use App\Core\SessionManager;
 use App\Exception\AuthException;
+use App\Exception\TooManyRequestsException;
 use App\Service\AuthSession;
 use App\Service\AvatarService;
 use App\Service\PasswordService;
 use App\Service\ProfileService;
+use App\Service\RateLimiter;
 use App\Service\UserFranchiseStatsService;
 use App\Service\UserInputValidator;
 
@@ -19,7 +21,8 @@ class ProfileController extends WebController {
         private UserFranchiseStatsService $statsService,
         private AuthSession $authSession,
         private AvatarService $avatarService,
-        private PasswordService $passwordService
+        private PasswordService $passwordService,
+        private RateLimiter $rateLimiter
     ) {
         parent::__construct($sessionManager);
     }
@@ -97,16 +100,28 @@ class ProfileController extends WebController {
             return;
         }
 
+        $userKey = (string)$userId;
+
         // Read it now: the service wipes every remember token
         $hadRememberToken = $this->sessionManager->getRememberToken() !== null;
 
         try {
+            $this->rateLimiter->check('change_password_user', $userKey);
             $user = $this->passwordService->changePassword($userId, $currentPassword, $newPassword);
+        } catch(TooManyRequestsException $e) {
+            $this->sessionManager->setFlash('error', $e->getMessage());
+            $this->redirect('profile');
+            return;
         } catch(AuthException $e) {
+            if($e->getCode() === AuthException::INCORRECT_PASSWORD) {
+                $this->rateLimiter->hit('change_password_user', $userKey);
+            }
             $this->sessionManager->setFlash('error', $e->getMessage());
             $this->redirect('profile');
             return;
         }
+
+        $this->rateLimiter->clear('change_password_user', $userKey);
     
         // Keep this device logged in: new session id, fresh auth_time, new remember token if it had one
         $this->authSession->createSessionForUser($user, $hadRememberToken);

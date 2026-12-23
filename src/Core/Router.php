@@ -9,6 +9,7 @@ use Psr\Container\ContainerInterface;
 use App\Core\SessionManager;
 use App\Exception\CsrfException;
 use App\Exception\MethodNotAllowedException;
+use App\Service\RateLimiter;
 
 class Router {
     private string $basePath;
@@ -17,7 +18,8 @@ class Router {
     public function __construct(
         private ContainerInterface $container,
         private Dispatcher $dispatcher,
-        private SessionManager $sessionManager
+        private SessionManager $sessionManager,
+        private RateLimiter $rateLimiter
     ) {
         $this->basePath = $_ENV['APP_BASE_PATH'] ?? '/';
     }
@@ -48,6 +50,10 @@ class Router {
                 $needsCsrf = !in_array($method, self::SAFE_METHODS, true);
                 if($needsCsrf && !$this->sessionManager->isValidCsrfToken($this->submittedCsrfToken())) {
                     throw new CsrfException('Invalid CSRF token.');
+                }
+
+                if(isset($options['throttle'])) {
+                    $this->rateLimiter->attempt($options['throttle'], $this->rateLimiter->clientIp());
                 }
 
                 $controller = $this->container->get($controllerClass);

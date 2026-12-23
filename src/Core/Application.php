@@ -6,8 +6,10 @@ use App\Controller\Web\ErrorController;
 use App\Exception\CsrfException;
 use App\Exception\MethodNotAllowedException;
 use App\Exception\NotFoundException;
+use App\Exception\TooManyRequestsException;
 use App\Exception\UnauthenticatedException;
 use App\Service\AuthSession;
+use App\Service\RateLimiter;
 
 class Application {
     public static function run() : void {
@@ -24,7 +26,7 @@ class Application {
         $routes = require BASE_PATH . 'config/Routes.php';
         $dispatcher = \FastRoute\simpleDispatcher($routes);
 
-        $router = new Router($container, $dispatcher, $container->get(SessionManager::class));
+        $router = new Router($container, $dispatcher, $container->get(SessionManager::class), $container->get(RateLimiter::class));
         
         try {
             $router->dispatch($currentUser !== null);
@@ -36,8 +38,8 @@ class Application {
                 if($_SERVER['REQUEST_METHOD'] === 'GET') {
                     $session->setIntendedUrl(substr($_SERVER['REQUEST_URI'], strlen(BASE_URL)));
                 }
-                $session->setFlash('info', 'Please, login to proceed to continue.');
-                header('Location: ' . BASE_URL . '/login');
+                $session->setFlash('info', 'Please log in to continue.');
+                self::redirect(BASE_URL . '/login');
             }
         } catch(NotFoundException) {
             if(self::isApiRequest()) {
@@ -57,7 +59,17 @@ class Application {
                 self::respondJsonError(403, 'Invalid CSRF token');
             } else {
                 $container->get(SessionManager::class)->setFlash('error', 'Invalid or expired session. Try again.');
-                header('Location: ' . BASE_URL . '/');
+                self::redirect(BASE_URL . '/');
+            }
+        } catch(TooManyRequestsException $e) {
+            if(self::isApiRequest()) {
+                header('Retry-After: ' . $e->getRetryAfter());
+                self::respondJsonError(429, $e->getMessage());
+            } else {
+                $container->get(SessionManager::class)->setFlash('error', $e->getMessage());
+
+                $path = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+                self::redirect(str_starts_with($path, '/') && !str_starts_with($path, '//') ? $path : BASE_URL . '/');
             }
         }
     }
@@ -100,5 +112,10 @@ class Application {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['success' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
+    }
+
+    private static function redirect(string $url) : never {
+        header('Location: ' . $url);
+        exit;
     }
 }

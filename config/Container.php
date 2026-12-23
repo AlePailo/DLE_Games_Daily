@@ -16,11 +16,13 @@ use App\Model\Repository\IGameAttemptRepository;
 use App\Model\Repository\IGameAttemptResultRepository;
 use App\Model\Repository\IGameSessionRepository;
 use App\Model\Repository\IPasswordResetRepository;
+use App\Model\Repository\IRateLimitRepository;
 use App\Model\Repository\IUserFavouritesRepository;
 use App\Model\Repository\IUserFranchiseStatsRepository;
 use App\Model\Repository\UserRepository;
 use App\Model\Repository\IUserRepository;
 use App\Model\Repository\PasswordResetRepository;
+use App\Model\Repository\RateLimitRepository;
 use App\Model\Repository\UserFavouritesRepository;
 use App\Model\Repository\UserFranchiseStatsRepository;
 use App\Service\CharacterComparisonService;
@@ -31,6 +33,7 @@ use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
 use App\Service\PasswordService;
 use App\Service\ProfileService;
+use App\Service\RateLimiter;
 use App\Service\RegistrationService;
 use App\Service\UserFranchiseStatsService;
 
@@ -65,6 +68,7 @@ return [
     IDailyChallengeRepository::class        => \DI\autowire(DailyChallengeRepository::class),
     IUserFavouritesRepository::class        => \DI\autowire(UserFavouritesRepository::class),
     IPasswordResetRepository::class         => \DI\autowire(PasswordResetRepository::class),
+    IRateLimitRepository::class             => \DI\autowire(RateLimitRepository::class),
 
     // Core
     SessionManager::class   => \DI\autowire(SessionManager::class),
@@ -81,5 +85,6 @@ return [
     UserFranchiseStatsService::class    => \DI\autowire(UserFranchiseStatsService::class),
     DailyChallengeService::class        => \DI\autowire(DailyChallengeService::class),
     GuestDataMigrationService::class    => \DI\autowire(GuestDataMigrationService::class),
-    PasswordService::class         => \DI\autowire(PasswordService::class)
+    PasswordService::class              => \DI\autowire(PasswordService::class),
+    RateLimiter::class                  => \DI\autowire(RateLimiter::class)->constructorParameter('rules', require BASE_PATH . 'config/RateLimits.php')
 ];
