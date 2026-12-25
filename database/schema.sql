@@ -170,6 +170,18 @@ CREATE TABLE `password_resets` (
 -- --------------------------------------------------------
 
 --
+-- Struttura della tabella `rate_limit_hits`
+--
+
+CREATE TABLE `rate_limit_hits` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `key_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `created_at` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struttura della tabella `remember_tokens`
 --
 
@@ -221,7 +233,7 @@ CREATE TABLE `users_oauth` (
 CREATE TABLE `users_passwords` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `verification_token` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `verification_token` char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
   `token_expires_at` datetime DEFAULT NULL,
   `verification_sent_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -342,6 +354,14 @@ ALTER TABLE `password_resets`
   ADD UNIQUE KEY `uq_password_resets_token_hash` (`token_hash`);
 
 --
+-- Indici per le tabelle `rate_limit_hits`
+--
+ALTER TABLE `rate_limit_hits`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_rate_limit_key` (`key_hash`,`created_at`),
+  ADD KEY `idx_rate_limit_created` (`created_at`);
+
+--
 -- Indici per le tabelle `remember_tokens`
 --
 ALTER TABLE `remember_tokens`
@@ -439,6 +459,12 @@ ALTER TABLE `game_attempt_results`
 --
 ALTER TABLE `game_sessions`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT per la tabella `rate_limit_hits`
+--
+ALTER TABLE `rate_limit_hits`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT per la tabella `remember_tokens`

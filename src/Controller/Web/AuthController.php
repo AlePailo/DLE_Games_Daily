@@ -163,7 +163,10 @@ class AuthController extends WebController {
             return;
         }
 
+        $ip = $this->rateLimiter->clientIp();
+
         try {
+            $this->rateLimiter->attempt('resend_verification_ip', $ip);
             $this->registrationService->resendVerification($email);
             $this->sessionManager->setFlash('success', 'If an account exists with this email, a new verification link has been sent.');
             $this->redirect('login');
