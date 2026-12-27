@@ -8,12 +8,10 @@ use App\Model\Repository\IFranchiseRepository;
 use App\Model\Repository\CharacterRepository;
 use App\Model\Repository\DailyChallengeRepository;
 use App\Model\Repository\GameAttemptRepository;
-use App\Model\Repository\GameAttemptResultRepository;
 use App\Model\Repository\GameSessionRepository;
 use App\Model\Repository\ICharacterRepository;
 use App\Model\Repository\IDailyChallengeRepository;
 use App\Model\Repository\IGameAttemptRepository;
-use App\Model\Repository\IGameAttemptResultRepository;
 use App\Model\Repository\IGameSessionRepository;
 use App\Model\Repository\IPasswordResetRepository;
 use App\Model\Repository\IRateLimitRepository;
@@ -64,7 +62,6 @@ return [
     IUserFranchiseStatsRepository::class    => \DI\autowire(UserFranchiseStatsRepository::class),
     IGameSessionRepository::class           => \DI\autowire(GameSessionRepository::class),
     IGameAttemptRepository::class           => \DI\autowire(GameAttemptRepository::class),
-    IGameAttemptResultRepository::class     => \DI\autowire(GameAttemptResultRepository::class),
     IDailyChallengeRepository::class        => \DI\autowire(DailyChallengeRepository::class),
     IUserFavouritesRepository::class        => \DI\autowire(UserFavouritesRepository::class),
     IPasswordResetRepository::class         => \DI\autowire(PasswordResetRepository::class),

@@ -88,7 +88,7 @@ class FranchiseRepository implements IFranchiseRepository {
 
     public function mapAttributeDefinition(array $row): AttributeDefinition {
         return new AttributeDefinition (
-            id: (int) $row['def_id'] ?? $row['id'],
+            id: (int) $row['def_id'],
             key: $row['attribute_key'],
             label: $row['attribute_label'],
             displayOrder: (int) $row['display_order']

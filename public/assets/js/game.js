@@ -277,21 +277,16 @@ class Game {
 
             if(!data) return
 
-            if(data.success) {
-                this.guessedIds.add(characterId)
-                //this.input.value = ''
-                this.clearBtn.hidden = true
-                this.enableSurrenderCheck()
-                this.appendGuessRow(data)
+            this.guessedIds.add(characterId)
+            this.clearBtn.hidden = true
+            this.enableSurrenderCheck()
+            this.appendGuessRow(data)
 
-                if (data.solved) {
-                    this.isCompleted = true
-                    this.completedData = data.completed_data
-                    this.surrenderBtn.hidden = true
-                    this.openModal(this.completedData)
-                }
-            } else {
-                showAlert('error', data.message || 'Something went wrong')    
+            if (data.solved) {
+                this.isCompleted = true
+                this.completedData = data.completed_data
+                this.surrenderBtn.hidden = true
+                this.openModal(this.completedData)
             }
         } catch(e) {
             showAlert('error', 'Error submitting guess')
@@ -314,12 +309,10 @@ class Game {
             const data = await this._apiPost(`/api/play/${this.slug}/surrender`)
             if(!data) return
 
-            if (data.success) {
-                this.isCompleted   = true
-                this.completedData = data.completed_data
-                this.surrenderBtn.hidden = true
-                this.openModal(this.completedData)
-            }
+            this.isCompleted   = true
+            this.completedData = data.completed_data
+            this.surrenderBtn.hidden = true
+            this.openModal(this.completedData)
         } catch(e) {
             showAlert('error', 'Error submitting surrender')
         } finally {
@@ -469,7 +462,7 @@ class Game {
     }
 
     async _apiPost(endpoint, body = null) {
-        const response = await fetch(`${this.appConfig?.baseUrl}/${endpoint}`, {
+        const response = await fetch(`${this.appConfig?.baseUrl}${endpoint}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -480,12 +473,14 @@ class Game {
             keepalive: true
         })
 
-        if (!response.ok) {
-            console.error('API error:', await response.text())
+        const data = await response.json().catch(() => null)
+
+        if (!response.ok || !data?.success) {
+            showAlert('error', data?.message || 'Something went wrong')
             return null
         }
  
-        return response.json()
+        return data
     }
 }
  

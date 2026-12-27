@@ -52,15 +52,6 @@ final class UserFranchiseStats {
         return $this->updatedAt;
     }
 
-
-    public function getCompletionRate() : ?float {
-        if($this->gamesPlayed <= 0) {
-            return null;
-        }
-        
-        return round(($this->gamesWon / $this->gamesPlayed) * 100, 1);
-    }
-
     public function getSurrenders(): int {
         return $this->gamesPlayed - $this->gamesWon;
     }

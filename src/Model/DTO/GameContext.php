@@ -20,6 +20,6 @@ readonly class GameContext {
 
     public function isPlayable() : bool {
         return $this->isValid()
-            && !($this->gameSession?->isSolved() ?? false);
+            && !($this->gameSession?->isCompleted() ?? false);
     }
 }

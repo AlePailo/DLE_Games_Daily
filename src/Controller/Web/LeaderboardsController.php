@@ -4,14 +4,14 @@ namespace App\Controller\Web;
 
 use App\Controller\WebController;
 use App\Core\SessionManager;
-use App\Model\Repository\FranchiseRepository;
+use App\Model\Repository\IFranchiseRepository;
 use App\Service\UserFranchiseStatsService;
 
 class LeaderboardsController extends WebController {
     public function __construct(
         SessionManager $sessionManager,
         private UserFranchiseStatsService $statsService,
-        private FranchiseRepository $franchiseRepository
+        private IFranchiseRepository $franchiseRepository
     ) {
         parent::__construct($sessionManager);
     }

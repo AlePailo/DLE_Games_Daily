@@ -31,14 +31,6 @@ class SessionManager {
         ];
     }
 
-    public function updateSessionUsername(string $newUsername) : void {
-        $_SESSION['username'] = $newUsername;
-    }
-
-    public function updateSessionIconUrl(string $newUrl) : void {
-        $_SESSION['user_icon_url'] = $newUrl;
-    }
-
     public function updateUserSession(string $newUsername, string $newUrl) : void {
         $_SESSION['username'] = $newUsername;
         $_SESSION['user_icon_url'] = $newUrl;
@@ -148,10 +140,6 @@ class SessionManager {
         return $value;
     }
 
-    public function hasFlash(string $type) : bool {
-        return isset($_SESSION['_flash'][$type]);
-    }
-
     
 
     // ----- Csrf token methods -----
@@ -165,7 +153,7 @@ class SessionManager {
 
     public function isValidCsrfToken(string $submitted) : bool {
         $saved = $_SESSION['csrf_token'] ?? '';
-        return $saved !== '' & $submitted !== '' && hash_equals($saved, $submitted);
+        return $saved !== '' && $submitted !== '' && hash_equals($saved, $submitted);
     }
 
 
