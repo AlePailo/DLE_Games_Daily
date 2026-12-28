@@ -35,5 +35,6 @@ interface IUserRepository {
 
     public function updatePasswordHash(int $userId, string $passwordHash) : void;
     public function touchPasswordChangedAt(int $userId, \DateTimeImmutable $at) : void;
+    public function deletePasswordCredentials(int $userId) : void;
     public function deleteAllRememberTokens(int $userId) : void;
 }

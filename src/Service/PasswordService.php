@@ -108,6 +108,10 @@ class PasswordService {
         return $user;
     }
 
+    public function hasPassword(int $userId) : bool {
+        return $this->userRepository->findUserPasswordByUserId($userId) !== null;
+    }
+
     private function applyNewPassword(int $userId, string $newPassword) : void {
         $this->userRepository->updatePasswordHash($userId, password_hash($newPassword, PASSWORD_DEFAULT));
         $this->userRepository->touchPasswordChangedAt($userId, new \DateTimeImmutable());

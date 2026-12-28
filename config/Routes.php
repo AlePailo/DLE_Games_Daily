@@ -27,6 +27,9 @@ return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/verify', [AuthController::class, 'verifyEmail']);
     $r->addRoute('POST', '/resend-verification', [AuthController::class, 'resendVerification']);
 
+    $r->addRoute('GET', '/auth/google', [AuthController::class, 'googleRedirect']);
+    $r->addRoute('GET', '/auth/google/callback', [AuthController::class, 'googleCallback']);
+
     $r->addRoute('GET',  '/forgot-password', [AuthController::class, 'forgotPasswordForm']);
     $r->addRoute('POST', '/forgot-password', [AuthController::class, 'forgotPassword', 'throttle' => 'forgot_ip']);
     $r->addRoute('GET',  '/reset-password',  [AuthController::class, 'resetPasswordForm']);

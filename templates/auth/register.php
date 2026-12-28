@@ -31,6 +31,7 @@
             </div>
             <button type="submit" class="btn-auth">Register</button>
         </form>
+        <?php require __DIR__ . '/../components/oauth-login.php'; ?>
         <p class="auth-footer">Already got an account? <a href="<?=  BASE_URL ?>/login">Go to login page</a></p>
     </section>
     <p class="auth-back">

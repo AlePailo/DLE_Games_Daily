@@ -27,6 +27,7 @@
             </div>
             <button type="submit" class="btn-resend">Login</button>
         </form>
+        <?php require __DIR__ . '/../components/oauth-login.php'; ?>
         <p class="auth-footer">Don't have an account? <a href="<?=  BASE_URL ?>/register">Register now!</a></p>
     </section>
     <?php if ($show_resend ?? false): ?>

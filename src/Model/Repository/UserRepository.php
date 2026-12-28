@@ -159,6 +159,11 @@ class UserRepository implements IUserRepository {
         $stmt->execute(['id' => $userId, 'at' => $at->format('Y-m-d H:i:s')]);
     }
 
+    public function deletePasswordCredentials(int $userId): void {
+        $stmt = $this->pdo->prepare("DELETE FROM users_passwords WHERE user_id = :user_id");
+        $stmt->execute(['user_id' => $userId]);
+    }
+
     public function deleteAllRememberTokens(int $userId) : void {
         $stmt = $this->pdo->prepare("DELETE FROM remember_tokens WHERE user_id = :user_id");
         $stmt->execute(['user_id' => $userId]);

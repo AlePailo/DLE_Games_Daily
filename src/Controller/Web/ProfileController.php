@@ -46,6 +46,7 @@ class ProfileController extends WebController {
             'globalStats' => $aggregatedStats,
             'franchise_stats'  => $franchiseStats,
             'avatars' => $this->avatarService->getAvailableAvatars(),
+            'hasPassword' => $this->passwordService->hasPassword($userId),
             'css' => ['profile.css'],
             'js' => ['profile.js'],
             ...$this->passwordRules()

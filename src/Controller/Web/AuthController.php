@@ -7,6 +7,7 @@ use App\Core\SessionManager;
 use App\Exception\AuthException;
 use App\Exception\TooManyRequestsException;
 use App\Service\AuthSession;
+use App\Service\GoogleAuthService;
 use App\Service\GuestDataMigrationService;
 use App\Service\LoginService;
 use App\Service\PasswordService;
@@ -19,6 +20,7 @@ class AuthController extends WebController {
         private LoginService $loginService,
         private RegistrationService $registrationService,
         private AuthSession $authSession,
+        private GoogleAuthService $googleAuthService,
         private GuestDataMigrationService $guestDataMigrationService,
         private PasswordService $passwordService,
         private RateLimiter $rateLimiter,
@@ -296,6 +298,43 @@ class AuthController extends WebController {
 
         $this->sessionManager->setFlash('success', 'Password updated. You can now log in.');
         $this->redirect('login');
+    }
+
+
+
+    public function googleRedirect(array $vars) : void {
+        $this->redirectIfLoggedIn();
+        $client = $this->googleAuthService->client();
+        $url = $client->getAuthorizationUrl();
+        $this->sessionManager->setOauthState($client->getState());
+        header('Location: ' . $url);
+        exit;
+    }
+
+    public function googleCallback(array $vars) : void {
+        $this->redirectIfLoggedIn();
+        $expected = $this->sessionManager->pullOauthState();
+        $state = $this->query('state');
+        $code = $this->query('code');
+
+        $user = null;
+        if($expected !== '' && hash_equals($expected, $state) && $code !== '') {
+            try {
+                $user = $this->googleAuthService->authenticate($code);
+            } catch(\Throwable $e) {
+                error_log('Google login failed: ' . $e);
+            }
+        }
+
+        if($user === null) {
+            $this->sessionManager->setFlash('error', 'Google login failed. Please try again.');
+            $this->redirect('login');
+            return;
+        }
+
+        $this->authSession->createSessionForUser($user, true);
+        $this->adoptGuestProgress($user->getId());
+        $this->redirect($this->sessionManager->pullIntendedUrl() ?? '');
     }
 
 

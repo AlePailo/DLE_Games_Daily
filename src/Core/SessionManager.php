@@ -89,6 +89,18 @@ class SessionManager {
     }
 
 
+    public function setOauthState(string $state) : void {
+        $_SESSION['oauth_state'] = $state;
+    }
+
+    // Returns the state once, then forgets it
+    public function pullOauthState() : string {
+        $state = $_SESSION['oauth_state'] ?? '';
+        unset($_SESSION['oauth_state']);
+        return $state;
+    }
+
+
     // ----- Remember token cookie -----
 
     public function getRememberToken() : ?string {
