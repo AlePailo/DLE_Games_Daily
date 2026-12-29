@@ -72,7 +72,7 @@ class UserRepository implements IUserRepository {
 
     public function createPasswordCredentials(int $userId, string $passwordHash, string $token, \DateTimeImmutable $expiresAt) : void {
         $stmt = $this->pdo->prepare("INSERT INTO users_passwords (user_id, password_hash, verification_token, token_expires_at) VALUES (:user_id, :password_hash, :verification_token, :token_expires_at)");
-        $stmt->execute(['user_id' => $userId, 'password_hash' => $passwordHash, 'verification_token' => $token, 'token_expires_at' => $expiresAt]);
+        $stmt->execute(['user_id' => $userId, 'password_hash' => $passwordHash, 'verification_token' => $token, 'token_expires_at' => $expiresAt->format('Y-m-d H:i:s')]);
     }
 
     private function mapUser(array $row) : User {

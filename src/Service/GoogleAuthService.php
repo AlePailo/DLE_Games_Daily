@@ -24,8 +24,8 @@ class GoogleAuthService {
         ]);
     }
 
-    // Returns null if Google does not guarantee the email
-        public function authenticate(string $code) : ?User {
+    // Returns [User, bool isNewAccount], or null if Google does not guarantee the email
+        public function authenticate(string $code) : ?array {
             $client = $this->client();
             $token = $client->getAccessToken('authorization_code', ['code' => $code]);
             $owner = $client->getResourceOwner($token);
@@ -33,12 +33,12 @@ class GoogleAuthService {
 
             $providerId = (string) $owner->getId();
             $user = $this->userRepository->findByOAuthProvider(Provider::Google->value, $providerId);
-            if($user !== null) return $user;
+            if($user !== null) return [$user, false];
 
             $email = $owner->getEmail();
             if(!$email || ($owner->toArray()['email_verified'] ?? false) !== true) return null;
 
-            $userId = $this->transaction->run(function() use($email, $providerId) {
+            [$userId, $isNew] = $this->transaction->run(function() use($email, $providerId) {
                 $existing = $this->userRepository->findByEmail($email);
                 $userId = $existing?->getId() ?? $this->userRepository->createUser($this->generateUsername(), $email, $this->avatarService->getRandomAvatar());
 
@@ -48,10 +48,10 @@ class GoogleAuthService {
                 }
 
                 $this->userRepository->createOAuthIdentity($userId, Provider::Google->value, $providerId);
-                return $userId;
+                return [$userId, $existing === null];
             });
 
-            return $this->userRepository->findById($userId);
+            return [$this->userRepository->findById($userId), $isNew];
         }
 
         private function generateUsername() : string {

@@ -305,7 +305,7 @@ class AuthController extends WebController {
     public function googleRedirect(array $vars) : void {
         $this->redirectIfLoggedIn();
         $client = $this->googleAuthService->client();
-        $url = $client->getAuthorizationUrl();
+        $url = $client->getAuthorizationUrl(['prompt' => 'select_account']);
         $this->sessionManager->setOauthState($client->getState());
         header('Location: ' . $url);
         exit;
@@ -317,23 +317,30 @@ class AuthController extends WebController {
         $state = $this->query('state');
         $code = $this->query('code');
 
-        $user = null;
+        $result = null;
         if($expected !== '' && hash_equals($expected, $state) && $code !== '') {
             try {
-                $user = $this->googleAuthService->authenticate($code);
+                $result = $this->googleAuthService->authenticate($code);
             } catch(\Throwable $e) {
                 error_log('Google login failed: ' . $e);
             }
         }
 
-        if($user === null) {
+        if($result === null) {
             $this->sessionManager->setFlash('error', 'Google login failed. Please try again.');
             $this->redirect('login');
             return;
         }
 
+        [$user, $isNew] = $result;
+        
         $this->authSession->createSessionForUser($user, true);
         $this->adoptGuestProgress($user->getId());
+
+        if($isNew) {
+            $this->sessionManager->setFlash('success', 'Account created! You can change your username from your profile page.');
+        }
+
         $this->redirect($this->sessionManager->pullIntendedUrl() ?? '');
     }
 
