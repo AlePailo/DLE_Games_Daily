@@ -10,6 +10,8 @@ use App\Controller\Web\LeaderboardsController;
 use App\Controller\Web\ProfileController;
 use App\Controller\Api\LeaderboardsApiController;
 use App\Controller\Api\UserApiController;
+use App\Controller\Web\FriendController;
+use App\Controller\Api\FriendApiController;
 
 return function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/', [HomeController::class, 'index']);
@@ -39,6 +41,12 @@ return function(FastRoute\RouteCollector $r) {
 
     $r->addRoute('GET', '/api/leaderboards', [LeaderboardsApiController::class, 'fetch']);
     $r->addRoute('POST', '/api/favourites', [FavouriteApiController::class, 'set', 'auth' => true]);
+
+    $r->addRoute('GET', '/friends', [FriendController::class, 'index', 'auth' => true]);
+    $r->addRoute('POST', '/friends/accept', [FriendController::class, 'accept', 'auth' => true]);
+    $r->addRoute('POST', '/friends/remove', [FriendController::class, 'remove', 'auth' => true]);
+    $r->addRoute('GET', '/api/friends/search', [FriendApiController::class, 'search', 'auth' => true]);
+    $r->addRoute('POST', '/api/friends', [FriendApiController::class, 'add', 'auth' => true]);
     
     $r->addRoute('POST', '/api/play/{slug}/attempt', [GameApiController::class, 'attempt']);
     $r->addRoute('POST', '/api/play/{slug}/surrender', [GameApiController::class, 'surrender']);

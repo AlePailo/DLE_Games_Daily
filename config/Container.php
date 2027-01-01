@@ -7,10 +7,12 @@ use App\Model\Repository\FranchiseRepository;
 use App\Model\Repository\IFranchiseRepository;
 use App\Model\Repository\CharacterRepository;
 use App\Model\Repository\DailyChallengeRepository;
+use App\Model\Repository\FriendshipRepository;
 use App\Model\Repository\GameAttemptRepository;
 use App\Model\Repository\GameSessionRepository;
 use App\Model\Repository\ICharacterRepository;
 use App\Model\Repository\IDailyChallengeRepository;
+use App\Model\Repository\IFriendshipRepository;
 use App\Model\Repository\IGameAttemptRepository;
 use App\Model\Repository\IGameSessionRepository;
 use App\Model\Repository\IPasswordResetRepository;
@@ -25,6 +27,7 @@ use App\Model\Repository\UserFavouritesRepository;
 use App\Model\Repository\UserFranchiseStatsRepository;
 use App\Service\CharacterComparisonService;
 use App\Service\DailyChallengeService;
+use App\Service\FriendService;
 use App\Service\GameService;
 use App\Service\GameSessionService;
 use App\Service\GuestDataMigrationService;
@@ -66,6 +69,7 @@ return [
     IUserFavouritesRepository::class        => \DI\autowire(UserFavouritesRepository::class),
     IPasswordResetRepository::class         => \DI\autowire(PasswordResetRepository::class),
     IRateLimitRepository::class             => \DI\autowire(RateLimitRepository::class),
+    IFriendshipRepository::class            => \DI\autowire(FriendshipRepository::class),
 
     // Core
     SessionManager::class   => \DI\autowire(SessionManager::class),
@@ -83,5 +87,6 @@ return [
     DailyChallengeService::class        => \DI\autowire(DailyChallengeService::class),
     GuestDataMigrationService::class    => \DI\autowire(GuestDataMigrationService::class),
     PasswordService::class              => \DI\autowire(PasswordService::class),
-    RateLimiter::class                  => \DI\autowire(RateLimiter::class)->constructorParameter('rules', require BASE_PATH . 'config/RateLimits.php')
+    RateLimiter::class                  => \DI\autowire(RateLimiter::class)->constructorParameter('rules', require BASE_PATH . 'config/RateLimits.php'),
+    FriendService::class                => \DI\autowire(FriendService::class)
 ];

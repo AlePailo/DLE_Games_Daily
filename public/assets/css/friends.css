@@ -1,0 +1,19 @@
+.friends-container { max-width: 700px; width: 100%; margin: 0 auto; padding: 1rem; gap: 1rem; }
+
+.friends-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.friends-tabs a { padding: 0.5rem 1rem; border-radius: 8px; color: var(--text-muted); text-decoration: none; }
+.friends-tabs a:hover { background: var(--surface-hover); }
+.friends-tabs a.active { background: var(--accent-a20); color: var(--text); }
+.friends-badge { margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; background: var(--accent-strong); color: var(--text); font-size: 0.75rem; }
+
+.friends-panel { padding: 1.25rem; }
+.friends-panel h2 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+.friends-list { list-style: none; }
+.friend-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border-subtle); }
+.friend-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.friend-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-row .btn:disabled { cursor: default; opacity: 0.6; }
+.friends-empty { color: var(--text-subtle); margin-top: 0.5rem; }
+
+.friend-search { width: 100%; padding: 0.75rem 1rem; background: var(--bg-raised); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; }
+.friend-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
